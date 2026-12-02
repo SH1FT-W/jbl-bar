@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.1 – 02.12.2026
+
 - **New: rear volume sensor** `sensor.jbl_bar_1000_rear_volume`. The rear volume select stays unavailable while the
   rears are docked, because the bar ignores the setting then, but the bar keeps reporting the level it remembered.
   The sensor shows that level (muted, low, medium or high) at all times, so a dashboard can show it with the rears
