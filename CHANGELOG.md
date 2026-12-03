@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Fixed: ready for Home Assistant 2026.12.** A new address (rediscovered or entered under Reconfigure) made the
+  config flow reload the entry, which Home Assistant no longer wants for an entry with an update listener (it logged
+  "has an update listener and should use it for scheduling a reload"). The update listener now reloads for a new
+  address as well as for a new callback URL, and the flow only saves the address. Thanks to @matanmesika (#12).
+
 ## 26.12.1 – 02.12.2026
 
 - **New: rear volume sensor** `sensor.jbl_bar_1000_rear_volume`. The rear volume select stays unavailable while the

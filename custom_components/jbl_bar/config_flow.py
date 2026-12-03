@@ -78,7 +78,7 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
                     errors["base"] = "not_jbl"
                 else:
                     await self.async_set_unique_id(format_mac(device["wlan0_mac"]))
-                    self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+                    self._abort_if_unique_id_configured(updates={CONF_HOST: host}, reload_on_update=False)
                     return self.async_create_entry(title=device.get("name") or "JBL Bar", data={CONF_HOST: host})
         return self.async_show_form(
             step_id="user",
@@ -92,7 +92,7 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
         host = discovery_info.host
         if mac:
             await self.async_set_unique_id(format_mac(mac))
-            self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+            self._abort_if_unique_id_configured(updates={CONF_HOST: host}, reload_on_update=False)
         try:
             device = await self._probe(host)
         except JBLBarConnectionError:
@@ -103,7 +103,7 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
             if not device.get("wlan0_mac"):
                 return self.async_abort(reason="not_jbl")
             await self.async_set_unique_id(format_mac(device["wlan0_mac"]))
-            self._abort_if_unique_id_configured(updates={CONF_HOST: host})
+            self._abort_if_unique_id_configured(updates={CONF_HOST: host}, reload_on_update=False)
         self._host = host
         self._name = device.get("name") or discovery_info.name.split(".")[0]
         self.context["title_placeholders"] = {"name": self._name}
@@ -133,7 +133,7 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(format_mac(device.get("wlan0_mac", "")))
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
-                return self.async_update_reload_and_abort(entry, data_updates={CONF_HOST: host})
+                return self.async_update_and_abort(entry, data_updates={CONF_HOST: host})
         return self.async_show_form(
             step_id="reconfigure",
             data_schema=vol.Schema({vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}),

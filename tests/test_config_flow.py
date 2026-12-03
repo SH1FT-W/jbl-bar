@@ -2,17 +2,32 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from ipaddress import ip_address
+from unittest.mock import MagicMock, patch
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
+import pytest
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from common import HOST, MAC, FakeBar
 
 DOMAIN = "jbl_bar"
+NEW_HOST = "192.0.2.77"
+
+
+@pytest.fixture(name="report_usage")
+def report_usage_fixture() -> Iterator[MagicMock]:
+    """Home Assistant's deprecation report ("has an update listener and should use it for scheduling a reload").
+
+    Caught by patching instead of caplog, which the CI turns off with `-p no:logging`.
+    """
+    with patch("homeassistant.config_entries.report_usage") as report:
+        yield report
 
 
 def zeroconf(host: str = HOST, mac: str | None = MAC) -> ZeroconfServiceInfo:
@@ -76,6 +91,31 @@ async def test_zeroconf_updates_host_and_aborts(hass: HomeAssistant, bar: FakeBa
     assert setup.data[CONF_HOST] == "192.0.2.77"
 
 
+async def test_new_address_reloads_through_the_update_listener(
+    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
+) -> None:
+    """HA 2026.12 refuses a flow reload of an entry with an update listener: the listener reloads instead."""
+    bar.install(aioclient_mock, NEW_HOST)
+    reload = hass.config_entries.async_schedule_reload
+    with patch.object(hass.config_entries, "async_schedule_reload", wraps=reload) as scheduled:
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=zeroconf()
+        )
+        assert result["reason"] == "already_configured"
+        await hass.async_block_till_done()
+        scheduled.assert_not_called()  # same address: nothing to reload
+
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=zeroconf(host=NEW_HOST)
+        )
+        assert result["reason"] == "already_configured"
+        await hass.async_block_till_done()
+        scheduled.assert_called_once_with(setup.entry_id)
+    assert setup.data[CONF_HOST] == NEW_HOST
+    assert setup.state is config_entries.ConfigEntryState.LOADED
+    report_usage.assert_not_called()
+
+
 async def test_zeroconf_without_mac_in_txt(hass: HomeAssistant, bar: FakeBar) -> None:
     """Not every bar puts its MAC into the TXT record (issue #2): the MAC then comes from getDeviceInfo."""
     result = await hass.config_entries.flow.async_init(
@@ -114,7 +154,9 @@ async def test_zeroconf_not_jbl_or_offline(hass: HomeAssistant, bar: FakeBar) ->
     assert result["reason"] == "cannot_connect"
 
 
-async def test_reconfigure(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+async def test_reconfigure(
+    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
+) -> None:
     result = await setup.start_reconfigure_flow(hass)
     bar.reachable = False
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
@@ -122,3 +164,17 @@ async def test_reconfigure(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     bar.reachable = True
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
     assert result["reason"] == "reconfigure_successful"
+    report_usage.assert_not_called()
+
+    # A new address is saved, and the entry reloads with it through the update listener
+    bar.install(aioclient_mock, NEW_HOST)
+    reload = hass.config_entries.async_schedule_reload
+    with patch.object(hass.config_entries, "async_schedule_reload", wraps=reload) as scheduled:
+        result = await setup.start_reconfigure_flow(hass)
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST})
+        assert result["reason"] == "reconfigure_successful"
+        await hass.async_block_till_done()
+        scheduled.assert_called_once_with(setup.entry_id)
+    assert setup.data[CONF_HOST] == NEW_HOST
+    assert setup.state is config_entries.ConfigEntryState.LOADED
+    report_usage.assert_not_called()
