@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.2 – 03.12.2026
+
 - **Changed: the audio format survives a restart.** The bar reports the audio format only when it changes, so after
   a restart of Home Assistant the sensor and the media player's `audio_format` attribute stayed unknown until the
   next change. They now show the last format while the bar is on, until the bar reports a new one. In standby they
