@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from ipaddress import ip_address
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST
@@ -17,6 +18,16 @@ from common import HOST, MAC, FakeBar
 
 DOMAIN = "jbl_bar"
 NEW_HOST = "192.0.2.77"
+
+
+@pytest.fixture(name="report_usage")
+def report_usage_fixture() -> Iterator[MagicMock]:
+    """Home Assistant's deprecation report ("has an update listener and should use it for scheduling a reload").
+
+    Caught by patching instead of caplog, which the CI turns off with `-p no:logging`.
+    """
+    with patch("homeassistant.config_entries.report_usage") as report:
+        yield report
 
 
 def zeroconf(host: str = HOST, mac: str | None = MAC) -> ZeroconfServiceInfo:
@@ -81,7 +92,7 @@ async def test_zeroconf_updates_host_and_aborts(hass: HomeAssistant, bar: FakeBa
 
 
 async def test_new_address_reloads_through_the_update_listener(
-    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, caplog: pytest.LogCaptureFixture
+    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
 ) -> None:
     """HA 2026.12 refuses a flow reload of an entry with an update listener: the listener reloads instead."""
     bar.install(aioclient_mock, NEW_HOST)
@@ -102,7 +113,7 @@ async def test_new_address_reloads_through_the_update_listener(
         scheduled.assert_called_once_with(setup.entry_id)
     assert setup.data[CONF_HOST] == NEW_HOST
     assert setup.state is config_entries.ConfigEntryState.LOADED
-    assert "update listener" not in caplog.text
+    report_usage.assert_not_called()
 
 
 async def test_zeroconf_without_mac_in_txt(hass: HomeAssistant, bar: FakeBar) -> None:
@@ -144,7 +155,7 @@ async def test_zeroconf_not_jbl_or_offline(hass: HomeAssistant, bar: FakeBar) ->
 
 
 async def test_reconfigure(
-    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, caplog: pytest.LogCaptureFixture
+    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
 ) -> None:
     result = await setup.start_reconfigure_flow(hass)
     bar.reachable = False
@@ -153,7 +164,7 @@ async def test_reconfigure(
     bar.reachable = True
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
     assert result["reason"] == "reconfigure_successful"
-    assert "update listener" not in caplog.text
+    report_usage.assert_not_called()
 
     # A new address is saved, and the entry reloads with it through the update listener
     bar.install(aioclient_mock, NEW_HOST)
@@ -166,4 +177,4 @@ async def test_reconfigure(
         scheduled.assert_called_once_with(setup.entry_id)
     assert setup.data[CONF_HOST] == NEW_HOST
     assert setup.state is config_entries.ConfigEntryState.LOADED
-    assert "update listener" not in caplog.text
+    report_usage.assert_not_called()
