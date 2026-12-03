@@ -12,6 +12,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from common import HOST, MAC, FakeBar
@@ -182,4 +183,26 @@ async def test_reconfigure(
         scheduled.assert_called_once_with(setup.entry_id)
     assert setup.data[CONF_HOST] == NEW_HOST
     assert setup.state is config_entries.ConfigEntryState.LOADED
+    assert not _update_listener_reports(report_usage)
+
+
+async def test_reconfigure_starts_an_entry_waiting_for_the_bar(
+    hass: HomeAssistant, bar: FakeBar, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
+) -> None:
+    """Old address unreachable: the entry waits for a retry and has no update listener, so the flow reloads it."""
+    bar.reachable = False
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="02:00:00:00:00:01", data={CONF_HOST: HOST}, title="JBL BAR 1000")
+    entry.add_to_hass(hass)
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert entry.state is config_entries.ConfigEntryState.SETUP_RETRY
+
+    other = FakeBar()
+    other.install(aioclient_mock, NEW_HOST)
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST})
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done()
+    assert entry.data[CONF_HOST] == NEW_HOST
+    assert entry.state is config_entries.ConfigEntryState.LOADED
     assert not _update_listener_reports(report_usage)

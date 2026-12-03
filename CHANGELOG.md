@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixed: Reconfigure starts a bar that was waiting for its old address.** Since 26.12.2 a new address entered
+  under Reconfigure was saved, but an entry that could not reach the bar at the old address only picked it up at its
+  next automatic retry. It now starts with the new address right away.
+
 ## 26.12.2 – 03.12.2026
 
 - **Changed: the audio format survives a restart.** The bar reports the audio format only when it changes, so after

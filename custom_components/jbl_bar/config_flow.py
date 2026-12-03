@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from typing import Any
 from urllib.parse import urlsplit
 
-from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import ConfigEntry, ConfigEntryState, ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_HOST
 from homeassistant.core import callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -133,6 +133,9 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
             else:
                 await self.async_set_unique_id(format_mac(device.get("wlan0_mac", "")))
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
+                if entry.state is not ConfigEntryState.LOADED:
+                    # Waiting for a retry (old address unreachable): no update listener yet, so reload from here
+                    return self.async_update_reload_and_abort(entry, data_updates={CONF_HOST: host})
                 return self.async_update_and_abort(entry, data_updates={CONF_HOST: host})
         return self.async_show_form(
             step_id="reconfigure",
