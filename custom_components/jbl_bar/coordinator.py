@@ -10,7 +10,7 @@ import re
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.debounce import Debouncer
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -641,6 +641,17 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
             if self._sid:
                 sid, self._sid = self._sid, None
                 await self.client.unsubscribe(sid)
+
+    @callback
+    def restore_audio_format(self, audio_format: str) -> None:
+        """Last audio format from before a restart (#13): the bar only reports it when it changes.
+
+        Only while the bar is on and nothing newer has arrived; in standby nothing plays, so it would be stale.
+        """
+        if self.data is None or not self.data.power or self.data.audio_format is not None:
+            return
+        self.data = replace(self.data, audio_format=audio_format)
+        self.async_update_listeners()
 
     def handle_notify(self, body: str) -> None:
         """Ein NOTIFY der Bar: Audioformat übernehmen und den Rest gleich neu lesen."""

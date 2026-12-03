@@ -5,7 +5,13 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorEntityDescription, SensorStateClass
+from homeassistant.components.sensor import (
+    RestoreSensor,
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
 from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -106,7 +112,7 @@ async def async_setup_entry(
 ) -> None:
     coordinator = entry.runtime_data
     entities: list[SensorEntity] = [
-        JBLBarSensor(coordinator, description)
+        (JBLBarAudioFormatSensor if description.key == "audio_format" else JBLBarSensor)(coordinator, description)
         for description in SENSORS
         if (description.command is None or coordinator.supports(description.command))
         and (description.feature is None or coordinator.has_feature(description.feature))
@@ -125,6 +131,15 @@ class JBLBarSensor(JBLBarEntity, SensorEntity):
     @property
     def native_value(self) -> str | int | None:
         return self.entity_description.value(self.coordinator.data)
+
+
+class JBLBarAudioFormatSensor(JBLBarSensor, RestoreSensor):
+    """Audio format: the bar pushes it only when it changes, so after a restart show the last one until it does."""
+
+    async def async_added_to_hass(self) -> None:
+        await super().async_added_to_hass()
+        if (last := await self.async_get_last_sensor_data()) is not None and isinstance(last.native_value, str):
+            self.coordinator.restore_audio_format(last.native_value)
 
 
 class JBLBarRearBattery(JBLBarEntity, SensorEntity):

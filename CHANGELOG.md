@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Changed: the audio format survives a restart.** The bar reports the audio format only when it changes, so after
+  a restart of Home Assistant the sensor and the media player's `audio_format` attribute stayed unknown until the
+  next change. They now show the last format while the bar is on, until the bar reports a new one. In standby they
+  stay unknown, as nothing plays (#13).
 - **Fixed: ready for Home Assistant 2026.12.** A new address (rediscovered or entered under Reconfigure) made the
   config flow reload the entry, which Home Assistant no longer wants for an entry with an update listener (it logged
   "has an update listener and should use it for scheduling a reload"). The update listener now reloads for a new

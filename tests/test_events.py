@@ -8,9 +8,9 @@ import socket
 from types import SimpleNamespace
 
 from homeassistant.const import CONF_HOST
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, State
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, mock_restore_cache_with_extra_data
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from common import FakeBar
@@ -301,3 +301,47 @@ async def test_failed_lookup_keeps_known_ips(
     entry.runtime_data.host_ips_resolved -= 61
     assert (await _handle_notify(FakeRequest(hass, entry.entry_id, "192.0.2.5"))).status == 403
     assert (await _handle_notify(FakeRequest(hass, entry.entry_id, "192.0.2.76"))).status == 200
+
+
+async def _setup_with_last_format(hass: HomeAssistant, last: str | None) -> MockConfigEntry:
+    """Set up the bar as after a restart, with the audio format sensor's last state in the restore cache."""
+    mock_restore_cache_with_extra_data(
+        hass,
+        [
+            (
+                State("sensor.jbl_bar_1000_audio_format", last or "unknown"),
+                {"native_value": last, "native_unit_of_measurement": None},
+            )
+        ],
+    )
+    entry = MockConfigEntry(domain="jbl_bar", unique_id="02:00:00:00:00:01", data={CONF_HOST: "192.0.2.76"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_audio_format_restored_after_restart(hass: HomeAssistant, bar: FakeBar) -> None:
+    """The bar only reports the format when it changes: after a restart keep the last one until it does."""
+    entry = await _setup_with_last_format(hass, "Dolby Atmos / Dolby Mat / 12ch / 48 kHz")
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "Dolby Atmos / Dolby Mat / 12ch / 48 kHz"
+    assert (
+        hass.states.get("media_player.jbl_bar_1000").attributes["audio_format"]
+        == "Dolby Atmos / Dolby Mat / 12ch / 48 kHz"
+    )
+    # The next report of the bar wins
+    entry.runtime_data.handle_notify(NOTIFY)
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "ATMOS / DDP / 6ch / 48 kHz"
+
+
+async def test_audio_format_not_restored_in_standby(hass: HomeAssistant, bar: FakeBar) -> None:
+    """In standby nothing plays, so the last format would be stale."""
+    bar.state["power"] = "1"
+    await _setup_with_last_format(hass, "PCM / 2ch / 48 kHz")
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "unknown"
+
+
+async def test_audio_format_unknown_stays_unknown(hass: HomeAssistant, bar: FakeBar) -> None:
+    await _setup_with_last_format(hass, None)
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "unknown"

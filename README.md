@@ -150,6 +150,7 @@ data:
 - **HDMI 1 to 3** only switch to an input with an active device. If nothing is connected there or the device is off, the bar stays on the current input. Next HDMI input skips such inputs as well.
 - **Night listening** (`switch.jbl_bar_1000_nightmode`) mutes the bar and subwoofer so only the detached rears play. The bar turns it off by itself when it is switched off, after 10 minutes without audio input, or when Broadcast is turned on. For a schedule, also switch it on whenever the bar turns on during that time.
 - **Changes from the remote** show up within 10 seconds. Only the audio format arrives instantly.
+- **The audio format comes only when it changes.** After a restart of Home Assistant the sensor keeps the last format while the bar is on, until the bar reports a new one. If the bar was in standby, it stays unknown until something plays.
 - **Announcements** interrupt everything, including the TV sound. Changes made during one are overwritten by the restore, and a restart or reload during one restores nothing.
 
 <details>
