@@ -30,6 +30,11 @@ def report_usage_fixture() -> Iterator[MagicMock]:
         yield report
 
 
+def _update_listener_reports(report_usage: MagicMock) -> list[str]:
+    """Only the report about reloading from the flow; newer HA versions report other things through it too."""
+    return [str(c.args[0]) for c in report_usage.call_args_list if "update listener" in str(c.args[0])]
+
+
 def zeroconf(host: str = HOST, mac: str | None = MAC) -> ZeroconfServiceInfo:
     return ZeroconfServiceInfo(
         ip_address=ip_address(host),
@@ -113,7 +118,7 @@ async def test_new_address_reloads_through_the_update_listener(
         scheduled.assert_called_once_with(setup.entry_id)
     assert setup.data[CONF_HOST] == NEW_HOST
     assert setup.state is config_entries.ConfigEntryState.LOADED
-    report_usage.assert_not_called()
+    assert not _update_listener_reports(report_usage)
 
 
 async def test_zeroconf_without_mac_in_txt(hass: HomeAssistant, bar: FakeBar) -> None:
@@ -164,7 +169,7 @@ async def test_reconfigure(
     bar.reachable = True
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
     assert result["reason"] == "reconfigure_successful"
-    report_usage.assert_not_called()
+    assert not _update_listener_reports(report_usage)
 
     # A new address is saved, and the entry reloads with it through the update listener
     bar.install(aioclient_mock, NEW_HOST)
@@ -177,4 +182,4 @@ async def test_reconfigure(
         scheduled.assert_called_once_with(setup.entry_id)
     assert setup.data[CONF_HOST] == NEW_HOST
     assert setup.state is config_entries.ConfigEntryState.LOADED
-    report_usage.assert_not_called()
+    assert not _update_listener_reports(report_usage)
