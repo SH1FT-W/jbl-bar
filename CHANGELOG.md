@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Fixed: no rear speaker entities on bars without rear speakers.** A bar without rears (such as the Bar 300) still
+  answers the rear commands, so it got the rear volume select, the rear volume sensor and the rear button. They now
+  only appear on bars that report rear speakers. On such a bar the three entities stay behind as no longer provided
+  and can be deleted (#14).
+- **Fixed: ready for Home Assistant 2027.12.** Home Assistant 2026.12 logs two deprecation warnings because the
+  integration used the device info like a dictionary (setting the MAC connection and registering the bar). It now
+  passes the fields directly. Thanks to @dutch-erik (#15).
+
 ## 26.12.3 – 03.12.2026
 
 - **Fixed: Reconfigure starts a bar that was waiting for its old address.** Since 26.12.2 a new address entered

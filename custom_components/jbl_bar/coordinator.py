@@ -197,6 +197,17 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         return isinstance(feature, dict) and str(feature.get("support")).lower() == "true"
 
     @property
+    def has_rears(self) -> bool:
+        """Whether the bar comes with detachable rear speakers.
+
+        A bar without them (bar 300, issue #14) still answers getRearSpeakerStatus (no rears) and
+        getRearSpeakerVolume (a level that means nothing), so the commands alone do not tell. Bars with rears report
+        the feature `rear_speaker_status` (bar 1000, 1000 MK2, 1300 MK2); a listed rear counts as well, in case a
+        firmware leaves the feature out.
+        """
+        return self.has_feature("rear_speaker_status") or bool(self.data and self.data.rears)
+
+    @property
     def events_subscribed(self) -> bool:
         return self._sid is not None
 

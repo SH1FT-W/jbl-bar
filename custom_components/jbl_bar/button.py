@@ -32,7 +32,8 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     async_add_entities(
         [
-            *(JBLBarButton(coordinator, key) for key in BUTTONS),
+            # The remote of a bar without rear speakers has no rear key (issue #14)
+            *(JBLBarButton(coordinator, key) for key in BUTTONS if key != "rear" or coordinator.has_rears),
             *(JBLBarHdmiInput(coordinator, key) for key in HDMI_INPUTS),
         ]
     )

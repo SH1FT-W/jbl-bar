@@ -204,3 +204,35 @@ async def test_rear_volume_sensor_unknown_level(hass: HomeAssistant, odd_volume_
 
 async def test_no_rear_volume_sensor_without_the_command(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     assert hass.states.get(REAR_VOLUME_SENSOR) is None
+
+
+REAR_ENTITIES = (REAR_VOLUME, REAR_VOLUME_SENSOR, "button.jbl_bar_1000_rear")
+
+
+@pytest.fixture
+def rearless_bar(volume_bar: FakeBar) -> FakeBar:
+    """Like a bar 300 (issue #14): answers the rear commands, but reports no rears and no rear feature."""
+    volume_bar.rears.clear()
+    return volume_bar
+
+
+async def test_no_rear_entities_on_a_bar_without_rears(hass: HomeAssistant, rearless_bar: FakeBar, setup) -> None:
+    assert rearless_bar.commands("getRearSpeakerVolume")  # the bar does answer, with a level that means nothing
+    for entity_id in REAR_ENTITIES:
+        assert hass.states.get(entity_id) is None, entity_id
+    # The other remote buttons stay
+    assert hass.states.get("button.jbl_bar_1000_atmos") is not None
+
+
+@pytest.fixture
+def rear_feature_bar(rearless_bar: FakeBar) -> FakeBar:
+    rearless_bar.features |= {"rear_speaker_status": {"support": "true"}}
+    return rearless_bar
+
+
+async def test_rear_entities_with_the_feature_but_no_rears_reported(
+    hass: HomeAssistant, rear_feature_bar: FakeBar, setup
+) -> None:
+    """A bar that reports the rear feature keeps its rear entities while no rear is listed."""
+    for entity_id in REAR_ENTITIES:
+        assert hass.states.get(entity_id) is not None, entity_id

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Iterable
+from typing import Any
 
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
@@ -17,34 +18,56 @@ from .const import DOMAIN, MANUFACTURER
 from .coordinator import JBLBarCoordinator
 
 
-def bar_device_info(coordinator: JBLBarCoordinator) -> DeviceInfo:
+def bar_device_fields(coordinator: JBLBarCoordinator) -> dict[str, Any]:
+    """The bar's device registry fields, for registering the bar up front.
+
+    A plain dict to unpack into `async_get_or_create`: Home Assistant 2026.12 made `DeviceInfo` a dataclass and reports
+    dict-style use of it (setting a key, unpacking); before that it was a TypedDict without `as_dict()` (issue #15).
+    """
     device = coordinator.device
-    info = DeviceInfo(
-        identifiers={(DOMAIN, coordinator.unique_id)},
-        name=device.get("name") or "JBL Bar",
-        manufacturer=MANUFACTURER,
-        model=device.get("name") or "JBL Bar",
-        sw_version=device.get("firmware"),
-        serial_number=device.get("serial_number"),
-        configuration_url=None,
+    mac = device.get("wlan0_mac")
+    return {
+        "identifiers": {(DOMAIN, coordinator.unique_id)},
+        "name": device.get("name") or "JBL Bar",
+        "manufacturer": MANUFACTURER,
+        "model": device.get("name") or "JBL Bar",
+        "sw_version": device.get("firmware"),
+        "serial_number": device.get("serial_number"),
+        "configuration_url": None,
+        # An empty set adds no connection (the registry merges connections)
+        "connections": {(CONNECTION_NETWORK_MAC, format_mac(mac))} if mac else set(),
+    }
+
+
+def bar_device_info(coordinator: JBLBarCoordinator) -> DeviceInfo:
+    fields = bar_device_fields(coordinator)
+    return DeviceInfo(
+        identifiers=fields["identifiers"],
+        name=fields["name"],
+        manufacturer=fields["manufacturer"],
+        model=fields["model"],
+        sw_version=fields["sw_version"],
+        serial_number=fields["serial_number"],
+        configuration_url=fields["configuration_url"],
+        connections=fields["connections"],
     )
-    if mac := device.get("wlan0_mac"):
-        info["connections"] = {(CONNECTION_NETWORK_MAC, format_mac(mac))}
-    return info
 
 
 def rear_device_info(coordinator: JBLBarCoordinator, channel: str) -> DeviceInfo:
     side = {"left": "Left", "right": "Right"}.get(channel, channel.title())
     bar = coordinator.device.get("name") or "JBL Bar"
-    info = DeviceInfo(
-        identifiers={(DOMAIN, f"{coordinator.unique_id}_rear_{channel}")},
-        name=f"{bar} Rear Speaker {side}",
-        manufacturer=MANUFACTURER,
-        model=f"{bar} Rear Speaker",
-    )
+    identifiers = {(DOMAIN, f"{coordinator.unique_id}_rear_{channel}")}
+    name = f"{bar} Rear Speaker {side}"
+    model = f"{bar} Rear Speaker"
     if coordinator.device_id:
-        info["via_device_id"] = coordinator.device_id
-    return info
+        return DeviceInfo(
+            identifiers=identifiers,
+            name=name,
+            manufacturer=MANUFACTURER,
+            model=model,
+            via_device_id=coordinator.device_id,
+        )
+    return DeviceInfo(identifiers=identifiers, name=name, manufacturer=MANUFACTURER, model=model)
 
 
 class JBLBarEntity(CoordinatorEntity[JBLBarCoordinator]):

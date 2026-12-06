@@ -50,6 +50,8 @@ class JBLBarSensorDescription(SensorEntityDescription):
     command: str | None
     # Only on bars that list this feature in getFeatureSupport
     feature: str | None = None
+    # Only on bars with rear speakers (a bar without them still answers the command)
+    rears: bool = False
 
 
 SENSORS = (
@@ -79,6 +81,7 @@ SENSORS = (
         options=list(REAR_VOLUME_LEVELS.values()),
         value=lambda s: None if s.rear_volume is None else REAR_VOLUME_LEVELS.get(s.rear_volume),
         command="getRearSpeakerVolume",
+        rears=True,
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     # Lifetime counters of the bar in minutes (a running bar counted one per minute)
@@ -116,6 +119,7 @@ async def async_setup_entry(
         for description in SENSORS
         if (description.command is None or coordinator.supports(description.command))
         and (description.feature is None or coordinator.has_feature(description.feature))
+        and (not description.rears or coordinator.has_rears)
     ]
     async_add_entities(entities)
     async_track_rears(coordinator, async_add_entities, lambda channel: [JBLBarRearBattery(coordinator, channel)])

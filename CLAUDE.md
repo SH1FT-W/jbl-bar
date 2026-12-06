@@ -47,6 +47,9 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
 - Quellwechsel: zwischen TV/HDMI/BT ~0,5 s; aus Netzwerk-Wiedergabe (PlayMedium THIRD-DLNA) erst ~4 s nach
   `setMediaSource`, und dieser Wechsel weckt die Bar aus dem Standby. GetInfoEx `PlayMedium`: TV, HDMI, BLUETOOTH, bei Streams z. B. AIRPLAY, CAST, THIRD-DLNA.
   Auf dem TV-Eingang meldet AVTransport auch ohne Signal `PLAYING`.
+- Rears: eine Bar ohne Rears (Bar 300, Issue #14, OneOS 3.0) beantwortet `getRearSpeakerStatus` (leere Liste) und
+  `getRearSpeakerVolume` (Stufe 2) trotzdem. Bars mit Rears melden das Feature `rear_speaker_status` (Bar 1000, 1000 MK2,
+  1300 MK2); Rear-Auswahl, -Sensor und -Taste nur dann oder wenn Rears gelistet sind (`coordinator.has_rears`).
 - Broadcast (`FlexListening`) und Deep Sleep sind Produkt-Einstellungen: `getProdSetting` je Schlüssel (`{"FlexListening":""}`),
   `setProdSetting` mit `{"FlexListening":"0|1|2"}` (aus/Mono/Stereo) bzw. `{"DeepSleep":"0|1"}`. Die App zeigt sie nur bei
   `feature_support.flex_listening` bzw. `.deep_sleep` mit `support` "true"; modellabhängige Prüfungen gibt es dafür nicht.

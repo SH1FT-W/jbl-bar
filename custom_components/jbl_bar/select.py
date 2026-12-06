@@ -26,7 +26,7 @@ async def async_setup_entry(
         entities.append(JBLBarSleepTimer(coordinator))
     if coordinator.has_feature("flex_listening"):
         entities.append(JBLBarBroadcast(coordinator))
-    if coordinator.supports("getRearSpeakerVolume"):
+    if coordinator.has_rears and coordinator.supports("getRearSpeakerVolume"):
         entities.append(JBLBarRearVolume(coordinator))
     async_add_entities(entities)
 

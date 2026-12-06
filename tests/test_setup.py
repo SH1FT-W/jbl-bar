@@ -6,13 +6,14 @@ import re
 from unittest.mock import patch
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_UNAVAILABLE
+from homeassistant.const import CONF_HOST, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
-from common import FakeBar
+from common import HOST, MAC, FakeBar
 
 # Diese IDs benutzen bestehende Automationen und Dashboards, sie dürfen sich nie ändern.
 LEGACY_IDS = [
@@ -116,6 +117,38 @@ async def test_devices(hass: HomeAssistant, setup) -> None:
     assert left.via_device_id == bar_device.id
     battery = er.async_get(hass).async_get("sensor.jbl_bar_1000_left_battery")
     assert battery.device_id == left.id
+
+
+async def test_device_info_is_not_used_as_a_dict(hass: HomeAssistant, bar: FakeBar) -> None:
+    """Home Assistant 2026.12 made DeviceInfo a dataclass and reports every dict-style use of it (issue #15).
+
+    Older versions have no such report: there the patch creates the name and nothing calls it.
+    """
+    with patch.object(dr, "_report_deprecated_mapping_use", create=True) as report:
+        entry = MockConfigEntry(domain="jbl_bar", unique_id=MAC, data={CONF_HOST: HOST}, title="JBL BAR 1000")
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    assert [str(c.args[0]) for c in report.call_args_list] == []
+    # Bar and rears are registered as before
+    devices = dr.async_get(hass)
+    bar_device = devices.async_get_device_by_identifier(("jbl_bar", MAC), entry.entry_id)
+    assert bar_device.connections == {(dr.CONNECTION_NETWORK_MAC, MAC)}
+    assert bar_device.serial_number
+    left = devices.async_get_device_by_identifier(("jbl_bar", f"{MAC}_rear_left"), entry.entry_id)
+    assert left.via_device_id == bar_device.id
+
+
+async def test_device_without_mac(hass: HomeAssistant, bar: FakeBar) -> None:
+    """Without wlan0_mac the bar gets no MAC connection, the rest stays the same."""
+    with patch.dict("common.DEVICE_INFO", {"wlan0_mac": ""}):
+        entry = MockConfigEntry(domain="jbl_bar", unique_id=MAC, data={CONF_HOST: HOST}, title="JBL BAR 1000")
+        entry.add_to_hass(hass)
+        assert await hass.config_entries.async_setup(entry.entry_id)
+        await hass.async_block_till_done()
+    bar_device = dr.async_get(hass).async_get_device_by_identifier(("jbl_bar", MAC), entry.entry_id)
+    assert bar_device.connections == set()
+    assert bar_device.name == "JBL BAR 1000"
 
 
 async def test_unavailable_and_back(hass: HomeAssistant, bar: FakeBar, setup) -> None:

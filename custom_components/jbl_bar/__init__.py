@@ -21,7 +21,7 @@ from homeassistant.helpers.typing import ConfigType
 from .api import UPNP_PORT, JBLBarClient, JBLBarError, create_ssl_context, create_upnp_session
 from .const import CONF_CALLBACK_URL, DOMAIN
 from .coordinator import JBLBarConfigEntry, JBLBarCoordinator
-from .entity import bar_device_info
+from .entity import bar_device_fields
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -94,7 +94,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: JBLBarConfigEntry) -> bo
     coordinator.host_ips = await hass.async_add_executor_job(_resolve_ips, host)
     entry.runtime_data = coordinator
     coordinator.device_id = (
-        dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **bar_device_info(coordinator)).id
+        dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, **bar_device_fields(coordinator)).id
     )
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
