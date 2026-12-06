@@ -139,7 +139,15 @@ async def test_eq(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     assert sent["eq_payload"]["fs"] == [125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0]
     assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "CUSTOMIZE"
     assert hass.states.get("number.jbl_bar_1000_125hz").state == "-7.5"
-    assert hass.states.get("number.jbl_bar_1000_125hz").attributes["min"] == -9
+
+
+async def test_eq_bands_share_the_app_range(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """Every band goes from -12 to +12 dB like in the JBL One app, 125 Hz included (issue #14)."""
+    for hz in (125, 250, 500, 1000, 2000, 4000, 8000):
+        attributes = hass.states.get(f"number.jbl_bar_1000_{hz}hz").attributes
+        assert (attributes["min"], attributes["max"]) == (-12, 12), hz
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_8000hz", value=12)
+    assert bar.commands("setActiveEQ")[-1]["eq_payload"]["gain"][-1] == 12
 
 
 async def test_settings(hass: HomeAssistant, bar: FakeBar, setup) -> None:

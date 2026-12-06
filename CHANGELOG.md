@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: EQ bands use the range of the JBL One app.** All seven bands now go from −12 to +12 dB. Before they
+  stopped at ±6 dB, and the 125 Hz band went down to −9 dB (#14).
 - **Fixed: no rear speaker entities on bars without rear speakers.** A bar without rears (such as the Bar 300) still
   answers the rear commands, so it got the rear volume select, the rear volume sensor and the rear button. They now
   only appear on bars that report rear speakers. On such a bar the three entities stay behind as no longer provided

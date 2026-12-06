@@ -49,7 +49,9 @@ class JBLBarVolume(JBLBarEntity, NumberEntity):
 class JBLBarEqBand(JBLBarEntity, NumberEntity):
     """Ein EQ-Band. Zeigt das aktive Preset; Ändern legt die Werte ins eigene Preset."""
 
-    _attr_native_max_value = 6
+    # The range of the JBL One app (issue #14). The bar itself takes any value, so it cannot tell the limit.
+    _attr_native_min_value = -12
+    _attr_native_max_value = 12
     _attr_native_step = 0.5
     _attr_native_unit_of_measurement = "dB"
     _attr_mode = NumberMode.SLIDER
@@ -58,7 +60,6 @@ class JBLBarEqBand(JBLBarEntity, NumberEntity):
     def __init__(self, coordinator: JBLBarCoordinator, index: int, hz: int) -> None:
         super().__init__(coordinator, f"eq_{hz}", "number", f"{hz}hz")
         self._index = index
-        self._attr_native_min_value = -9 if hz == 125 else -6
         # Always in Hz: Home Assistant sorts a device's entities by name and compares numbers as numbers, so
         # "1 kHz" would land before "125 Hz".
         self._attr_translation_placeholders = {"band": f"{hz} Hz"}

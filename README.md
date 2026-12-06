@@ -86,7 +86,7 @@ IDs for a bar named "JBL Bar 1000", the same as in `jbl_integration`. Names are 
 | `switch.jbl_bar_1000_power` | On or standby |
 | `switch.jbl_bar_1000_nightmode`, `_smart_mode`, `_pure_voice`, `_feedback_tone` | Sound switches |
 | `number.jbl_bar_1000_volume` | 0 to 100 % in 3 % steps, like on the bar |
-| `number.jbl_bar_1000_125hz` … `_8000hz` | EQ bands from −6 to +6 dB (125 Hz down to −9 dB). Changing one creates your own preset. |
+| `number.jbl_bar_1000_125hz` … `_8000hz` | EQ bands from −12 to +12 dB, like in the JBL One app. Changing one creates your own preset. |
 | `number.jbl_bar_1000_audio_sync` | 0 to 250 ms |
 | `select.jbl_bar_1000_source` | Input: TV, HDMI or Bluetooth, the same as the media player's source |
 | `select.jbl_bar_1000_eq_preset` | JBL SIGNATURE, VOCAL, ENERGETIC, CHILL or your own |

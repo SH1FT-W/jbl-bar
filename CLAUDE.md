@@ -47,6 +47,10 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
 - Quellwechsel: zwischen TV/HDMI/BT ~0,5 s; aus Netzwerk-Wiedergabe (PlayMedium THIRD-DLNA) erst ~4 s nach
   `setMediaSource`, und dieser Wechsel weckt die Bar aus dem Standby. GetInfoEx `PlayMedium`: TV, HDMI, BLUETOOTH, bei Streams z. B. AIRPLAY, CAST, THIRD-DLNA.
   Auf dem TV-Eingang meldet AVTransport auch ohne Signal `PLAYING`.
+- EQ (`setActiveEQ`, Test-Bar 2026-12-06): im Standby antwortet die Bar mit error_code 0, übernimmt aber nichts;
+  eingeschaltet zeigt `getEQList` den neuen Wert erst nach ~4 s. Sie speichert jeden Wert ohne Begrenzung (auch ±15),
+  die Grenze ±12 dB stammt daher aus der App (Issue #14, Bar 300). Zwei `setActiveEQ` direkt hintereinander: der erste
+  geht verloren.
 - Rears: eine Bar ohne Rears (Bar 300, Issue #14, OneOS 3.0) beantwortet `getRearSpeakerStatus` (leere Liste) und
   `getRearSpeakerVolume` (Stufe 2) trotzdem. Bars mit Rears melden das Feature `rear_speaker_status` (Bar 1000, 1000 MK2,
   1300 MK2); Rear-Auswahl, -Sensor und -Taste nur dann oder wenn Rears gelistet sind (`coordinator.has_rears`).
