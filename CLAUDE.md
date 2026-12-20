@@ -50,7 +50,8 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
 - EQ (`setActiveEQ`, Test-Bar 2026-12-06): im Standby antwortet die Bar mit error_code 0, übernimmt aber nichts;
   eingeschaltet zeigt `getEQList` den neuen Wert erst nach ~4 s. Sie speichert jeden Wert ohne Begrenzung (auch ±15),
   die Grenze ±12 dB stammt daher aus der App (Issue #14, Bar 300). Zwei `setActiveEQ` direkt hintereinander: der erste
-  geht verloren.
+  geht verloren. Daher hält der Coordinator den gesendeten EQ bis zu 10 s (`EQ_SETTLE`) gegen ältere Antworten,
+  und EQ sowie Sleep-Timer melden im Standby einen Fehler (`standby`), statt still verworfen zu werden.
 - Rears: eine Bar ohne Rears (Bar 300, Issue #14, OneOS 3.0) beantwortet `getRearSpeakerStatus` (leere Liste) und
   `getRearSpeakerVolume` (Stufe 2) trotzdem. Bars mit Rears melden das Feature `rear_speaker_status` (Bar 1000, 1000 MK2,
   1300 MK2); Rear-Auswahl, -Sensor und -Taste nur dann oder wenn Rears gelistet sind (`coordinator.has_rears`).

@@ -145,6 +145,7 @@ data:
 
 ## Good to know
 
+- **EQ and sleep timer** only change while the bar is on. In standby the bar would accept them without keeping them, so Home Assistant shows a message instead. A new EQ takes the bar a few seconds to report back.
 - **Rear volume** only works with the rears detached, so its select is unavailable while they are docked. The bar remembers the last level.
 - **Source HDMI** wakes the bar even when nothing is connected to the HDMI input.
 - **HDMI 1 to 3** only switch to an input with an active device. If nothing is connected there or the device is off, the bar stays on the current input. Next HDMI input skips such inputs as well.

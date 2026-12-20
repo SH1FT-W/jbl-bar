@@ -5,10 +5,14 @@
       "user": {
         "title": "JBL Bar",
         "description": "IP address of the soundbar (JBL One app: Settings → Product info).",
-        "data": { "host": "IP address" }
+        "data": { "host": "IP address" },
+        "data_description": { "host": "Tip: give the bar a fixed address in your router, so it stays reachable after the router restarts." }
       },
       "confirm": { "description": "Add {name} ({host})?" },
-      "reconfigure": { "data": { "host": "IP address" } }
+      "reconfigure": {
+        "description": "New IP address of the soundbar, for example after a router change. It has to be the same bar.",
+        "data": { "host": "IP address" }
+      }
     },
     "error": {
       "cannot_connect": "The soundbar does not answer at this address.",
@@ -116,6 +120,7 @@
     "not_ready": { "message": "{host} does not answer: {error}" },
     "unreachable": { "message": "The soundbar does not answer: {error}" },
     "update_failed": { "message": "The soundbar sent an unexpected answer: {error}" },
-    "command_failed": { "message": "The soundbar did not accept the command: {error}" }
+    "command_failed": { "message": "The soundbar did not accept the command: {error}" },
+    "standby": { "message": "The soundbar ignores this setting in standby. Turn it on first." }
   }
 }

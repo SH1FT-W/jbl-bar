@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Fixed: an EQ change no longer jumps back.** The bar reports a new EQ only about 4 seconds after it took it, but
+  the integration read it back after one second. The preset and the bands then showed the old values for up to a
+  minute, and changing a second band in that time sent the old value of the first one along. The integration now
+  waits up to 10 seconds for the bar to confirm the change.
+- **Changed: EQ and sleep timer say when the bar is in standby.** In standby the bar accepts a new EQ preset, an EQ
+  band or a sleep timer without keeping it, so the change silently vanished. Home Assistant now shows a message to
+  turn the bar on first. Turning the sleep timer off still works in standby.
+- **Changed: hints in the setup dialogs.** Adding a bar suggests a fixed address in the router, and Reconfigure
+  explains what it is for.
 - **Fixed: Reconfigure names a device without a MAC address as not a JBL bar.** A device at the new address that
   answers without a MAC address was reported as "a different soundbar". It now gets the same message as when adding
   a bar: not a JBL One soundbar.

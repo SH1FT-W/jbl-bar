@@ -25,6 +25,9 @@ SOURCE_ALIASES: Final = {"BLUETOOTH": "BT", "HDMI1": "HDMI", "HDMI2": "HDMI", "H
 # 7-Band-EQ (JBL One 3.0): Frequenz → Index in `eq_payload.gain`; 125 Hz geht tiefer als die anderen.
 EQ_BANDS: Final = (125, 250, 500, 1000, 2000, 4000, 8000)
 EQ_CUSTOM_ID: Final = "0"
+# getEQList shows a new EQ only about 4 s after setActiveEQ (test bar): until then a read showing the old one is
+# not taken over, so the entities do not jump back and the next band builds on the change.
+EQ_SETTLE: Final = 10.0
 
 # Sleep-Timer in Minuten (0 = aus); die Bar will Sekunden.
 SLEEP_OPTIONS: Final = (0, 15, 30, 45, 60, 90, 120)

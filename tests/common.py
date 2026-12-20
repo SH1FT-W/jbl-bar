@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 from typing import Any
@@ -79,6 +80,10 @@ class FakeBar:
         self.slow_source_switch = False
         self.source_switch_requests = 3
         self._pending_source: tuple[str, int] | None = None
+        # Like the test bar: getEQList shows a new EQ only about 4 s after setActiveEQ (here: this many reads later),
+        # and in standby setActiveEQ and setSleepTimer answer error_code 0 but change nothing
+        self.eq_stale_reads = 0
+        self._eq_old: tuple[str, list[dict[str, Any]], int] | None = None
         # Last SOAP body per action, and actions that answer with HTTP 500
         self.soap_bodies: dict[str, str] = {}
         self.failing_soap: set[str] = set()
@@ -184,6 +189,8 @@ class FakeBar:
             return ok
         if name == "getProdSetting":
             return ok | {key: self.prod[key] for key in payload if key in self.prod}
+        if name == "getEQList":
+            return ok | self._eq_list()
         answers: dict[str, dict[str, Any]] = {
             "getFeatureSupport": {"feature_support": self.features},
             "getDeviceInfo": {"device_info": DEVICE_INFO},
@@ -193,7 +200,6 @@ class FakeBar:
                 "status": {"source": s["source"], "is_streaming": s["is_streaming"], "is_atmos": s["is_atmos"]}
             },
             "getMediaSourceStatus": {"media_source": s["selected"], "media_status": "stopped"},
-            "getEQList": {"active_eq_id": s["eq_active"], "eq_list": EQ_LIST},
             "getPersonalListeningMode": {"status": s["night"]},
             "getSmartMode": {"status": s["smart"]}
             | (
@@ -216,8 +222,19 @@ class FakeBar:
         }
         return ok | answers.get(name, {})
 
+    def _eq_list(self) -> dict[str, Any]:
+        if self._eq_old is not None:
+            active, eq_list, left = self._eq_old
+            self._eq_old = (active, eq_list, left - 1) if left > 1 else None
+            return {"active_eq_id": active, "eq_list": eq_list}
+        return {"active_eq_id": self.state["eq_active"], "eq_list": EQ_LIST}
+
     def _apply(self, name: str, payload: dict[str, Any]) -> None:
         s = self.state
+        if name in ("setActiveEQ", "setSleepTimer") and s["power"] == "1":
+            return
+        if name == "setActiveEQ" and self.eq_stale_reads:
+            self._eq_old = (s["eq_active"], copy.deepcopy(EQ_LIST), self.eq_stale_reads)
         match name:
             case "setProdSetting":
                 self.prod.update(payload)

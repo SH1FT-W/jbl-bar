@@ -7,6 +7,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field, replace
 import logging
 import re
+import time
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -30,6 +31,7 @@ from .const import (
     ANNOUNCE_START_TIMEOUT,
     DOMAIN,
     EQ_CUSTOM_ID,
+    EQ_SETTLE,
     EVENT_RETRY,
     EVENT_TIMEOUT,
     MAX_MISSES,
@@ -183,6 +185,8 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         self.host_ips_resolved = 0.0
         # One playback at a time: held from the start of an announcement until its restore is done.
         self._playback_lock = asyncio.Lock()
+        # Last EQ sent (monotonic deadline, active ID, gains): reads that still show an older EQ are skipped until then
+        self._eq_sent: tuple[float, str, list[float]] | None = None
 
     @property
     def unique_id(self) -> str:
@@ -318,7 +322,7 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         answers = dict(zip(commands, await asyncio.gather(*(self._ask(c) for c in commands)), strict=True))
 
         if (eq := answers["getEQList"]) is not None:
-            state.eq_presets = {
+            presets = {
                 str(item.get("eq_id")): EqPreset(
                     eq_id=str(item.get("eq_id")),
                     name=str(item.get("eq_name") or f"Preset {item.get('eq_id')}"),
@@ -328,7 +332,14 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 for item in _dicts(eq.get("eq_list"))
                 if item.get("eq_id") is not None
             }
-            state.eq_active_id = str(eq.get("active_eq_id", EQ_CUSTOM_ID))
+            active_id = str(eq.get("active_eq_id", EQ_CUSTOM_ID))
+            if self._eq_still_settling(presets, active_id):
+                # Keep what was sent and read again at the next poll
+                self._slow_due = True
+            else:
+                self._eq_sent = None
+                state.eq_presets = presets
+                state.eq_active_id = active_id
         if (night := answers["getPersonalListeningMode"]) is not None:
             state.night_mode = _on(night.get("status"))
         if (smart := answers["getSmartMode"]) is not None:
@@ -351,6 +362,17 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         if (sleep := answers["getSleepTimer"]) is not None:
             state.sleep_timer = _int(sleep.get("sleep_timer"))
             state.sleep_remaining = _int(sleep.get("remain_time"))
+
+    def _eq_still_settling(self, presets: dict[str, EqPreset], active_id: str) -> bool:
+        """Whether a read shows an older EQ than the one just sent: the bar reports a new EQ only ~4 s later."""
+        if self._eq_sent is None or time.monotonic() >= self._eq_sent[0]:
+            return False
+        _deadline, sent_id, sent_gains = self._eq_sent
+        preset = presets.get(active_id)
+        return active_id != sent_id or preset is None or preset.gains != sent_gains
+
+    def _remember_eq(self, eq_id: str, gains: list[float]) -> None:
+        self._eq_sent = (time.monotonic() + EQ_SETTLE, eq_id, [float(gain) for gain in gains])
 
     # ---------- Schreiben ----------
 
@@ -443,7 +465,12 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         if preset is None:
             raise JBLBarError(f"EQ preset {eq_id} not found on the bar")
         payload = {"active_eq_id": eq_id, "band": preset.band, "eq_payload": preset.payload}
-        await self._write(lambda: self.client.command("setActiveEQ", payload), self._set(eq_active_id=eq_id))
+
+        async def action() -> None:
+            await self.client.command("setActiveEQ", payload)
+            self._remember_eq(eq_id, preset.gains)
+
+        await self._write(action, self._set(eq_active_id=eq_id))
 
     async def async_set_eq_band(self, index: int, gain: float) -> None:
         """Ein Band ändern: übernimmt die Bänder des aktiven Presets ins eigene Preset und setzt es aktiv."""
@@ -469,7 +496,11 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
             state.eq_presets = presets
             state.eq_active_id = EQ_CUSTOM_ID
 
-        await self._write(lambda: self.client.command("setActiveEQ", payload), change)
+        async def action() -> None:
+            await self.client.command("setActiveEQ", payload)
+            self._remember_eq(EQ_CUSTOM_ID, gains)
+
+        await self._write(action, change)
 
     # ---------- Playback and announcements (UPnP AVTransport) ----------
 

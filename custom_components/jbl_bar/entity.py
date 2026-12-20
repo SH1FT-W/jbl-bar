@@ -6,7 +6,7 @@ from collections.abc import Awaitable, Callable, Iterable
 from typing import Any
 
 from homeassistant.core import callback
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, DeviceInfo, format_mac
 from homeassistant.helpers.entity import Entity
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
@@ -86,6 +86,11 @@ class JBLBarEntity(CoordinatorEntity[JBLBarCoordinator]):
         self._attr_device_info = bar_device_info(coordinator)
         bar = slugify(coordinator.device.get("name") or "jbl_bar")
         self.entity_id = f"{platform}.{bar}_{object_id or key}"
+
+    def _require_on(self) -> None:
+        """For settings the bar accepts in standby without keeping them (EQ, sleep timer): say so instead."""
+        if self.coordinator.data.power is False:
+            raise ServiceValidationError(translation_domain=DOMAIN, translation_key="standby")
 
     async def _run(self, call: Awaitable[None]) -> None:
         """Befehl ausführen; Fehler als verständliche Meldung in der Oberfläche."""

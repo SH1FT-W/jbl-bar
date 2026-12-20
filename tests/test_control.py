@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from common import HOST, FakeBar
 from custom_components.jbl_bar.api import JBLBarError
-from custom_components.jbl_bar.const import DOMAIN
+from custom_components.jbl_bar.const import DOMAIN, EQ_SETTLE
 
 
 async def call(hass: HomeAssistant, domain: str, service: str, entity_id: str, **data) -> None:
@@ -139,6 +141,55 @@ async def test_eq(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     assert sent["eq_payload"]["fs"] == [125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0]
     assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "CUSTOMIZE"
     assert hass.states.get("number.jbl_bar_1000_125hz").state == "-7.5"
+
+
+async def test_eq_change_survives_a_stale_read(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """The bar shows a new EQ only about 4 s later: an earlier read neither undoes it nor loses it for the next band."""
+    coordinator = setup.runtime_data
+    bar.eq_stale_reads = 1
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_125hz", value=-7.5)
+    await coordinator.async_refresh()  # settings read right after the change: the bar still reports the old EQ
+    assert hass.states.get("number.jbl_bar_1000_125hz").state == "-7.5"
+    assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "CUSTOMIZE"
+
+    # A second band builds on the first one, not on the stale answer
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_250hz", value=3)
+    assert bar.commands("setActiveEQ")[-1]["eq_payload"]["gain"][:2] == [-7.5, 3]
+    await coordinator.async_refresh()  # stale again
+    assert hass.states.get("number.jbl_bar_1000_250hz").state == "3.0"
+    await coordinator.async_refresh()  # the bar confirms
+    assert hass.states.get("number.jbl_bar_1000_125hz").state == "-7.5"
+    assert hass.states.get("number.jbl_bar_1000_250hz").state == "3.0"
+
+
+async def test_eq_held_only_for_a_while(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """If the bar still shows the old EQ after the settle time, the integration believes the bar."""
+    coordinator = setup.runtime_data
+    bar.eq_stale_reads = 5
+    with patch("custom_components.jbl_bar.coordinator.time.monotonic", return_value=1000.0):
+        await call(hass, "number", "set_value", "number.jbl_bar_1000_125hz", value=-7.5)
+    with patch("custom_components.jbl_bar.coordinator.time.monotonic", return_value=1000.0 + EQ_SETTLE + 1):
+        await coordinator.async_refresh()
+    assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "JBL SIGNATURE"
+    assert hass.states.get("number.jbl_bar_1000_125hz").state == "0.0"
+
+
+async def test_settings_ignored_in_standby(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """In standby the bar answers setActiveEQ and setSleepTimer with success but keeps nothing: say so instead."""
+    await call(hass, "switch", "turn_off", "switch.jbl_bar_1000_power")
+    for domain, entity_id, data in (
+        ("number", "number.jbl_bar_1000_125hz", {"value": 3}),
+        ("select", "select.jbl_bar_1000_eq_preset", {"option": "VOCAL"}),
+        ("select", "select.jbl_bar_1000_sleep_timer", {"option": "30"}),
+    ):
+        service = "set_value" if domain == "number" else "select_option"
+        with pytest.raises(ServiceValidationError) as err:
+            await call(hass, domain, service, entity_id, **data)
+        assert err.value.translation_key == "standby"
+    assert bar.commands("setActiveEQ") == []
+    assert bar.commands("setSleepTimer") == []
+    # Turning the sleep timer off asks nothing of the bar that it would ignore
+    await call(hass, "select", "select_option", "select.jbl_bar_1000_sleep_timer", option="0")
 
 
 async def test_eq_bands_share_the_app_range(hass: HomeAssistant, bar: FakeBar, setup) -> None:

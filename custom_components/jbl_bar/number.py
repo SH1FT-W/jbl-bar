@@ -71,6 +71,7 @@ class JBLBarEqBand(JBLBarEntity, NumberEntity):
         return gains[self._index] if self._index < len(gains) else None
 
     async def async_set_native_value(self, value: float) -> None:
+        self._require_on()
         await self._run(self.coordinator.async_set_eq_band(self._index, value))
 
 

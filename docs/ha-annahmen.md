@@ -38,6 +38,7 @@ Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Cod
 | `MediaPlayerEntityFeature.MEDIA_ANNOUNCE` meldet, dass die Entität `announce` selbst behandelt (Rückkehr zur vorherigen Quelle) | `media_player.py` `_attr_supported_features` | indirekt: `test_announce.py` (Ansage über den Dienst) |
 | Options-Flow über `async_get_options_flow` + `OptionsFlow` ohne eigenes `__init__` (`self.config_entry` setzt HA); `NumberSelector` liefert eine Zahl (float) | `config_flow.py` `JBLBarOptionsFlow` | `test_announce.py::test_options_flow` |
 | `ConfigEntry.async_create_background_task` für die Rückkehr nach einer Ansage (HA bricht den Task beim Entladen ab, das `finally` gibt die Sperre frei). Folge: Neustart, Neuladen oder Entladen während einer Ansage lässt die Bar auf der Ansage stehen (keine Rückkehr, nichts gespeichert) | `coordinator.py` `async_announce` | teilweise: `test_announce.py` (Rückkehr läuft); Abbruch beim Entladen **ungetestet** |
+| `ServiceValidationError(translation_domain=…, translation_key=…)` zeigt die Meldung aus `exceptions.<key>.message` der Übersetzungen (EQ und Sleep-Timer im Standby) | `entity.py` `_require_on` | `test_control.py::test_settings_ignored_in_standby` (prüft Klasse und Schlüssel, die übersetzte Anzeige **ungetestet**) |
 | `manifest.json` `dependencies: ["http"]`: `hass.http` ist beim Einrichten gesetzt | `__init__.py` `async_setup` | indirekt über alle Tests mit `setup` |
 
 ## Fremde Integrationen

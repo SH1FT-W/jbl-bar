@@ -69,6 +69,7 @@ class JBLBarEqPreset(JBLBarEntity, SelectEntity):
     async def async_select_option(self, option: str) -> None:
         eq_id = next((p.eq_id for p in self.coordinator.data.eq_presets.values() if p.name == option), None)
         if eq_id is not None:
+            self._require_on()
             await self._run(self.coordinator.async_set_eq_preset(eq_id))
 
 
@@ -114,6 +115,8 @@ class JBLBarSleepTimer(JBLBarEntity, SelectEntity):
         return {"remaining_minutes": None if remaining is None else round(remaining / 60)}
 
     async def async_select_option(self, option: str) -> None:
+        if option != "0":
+            self._require_on()
         await self._run(self.coordinator.async_set_sleep_timer(int(option)))
 
 
