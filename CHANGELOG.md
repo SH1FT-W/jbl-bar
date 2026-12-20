@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.6 – 20.12.2026
+
 - **Added: Dutch, French, Italian and Spanish.** Setup, options, entity names and messages are now also available
   in these languages.
 
