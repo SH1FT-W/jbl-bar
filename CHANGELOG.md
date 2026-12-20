@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.7 – 20.12.2026
+
 - **Changed: the rear speakers are named in your language.** Their devices were always called "Rear Speaker Left"
   and "Rear Speaker Right", now they follow the language of Home Assistant (English, German, Dutch, French, Italian
   or Spanish). Entity IDs stay the same, a name you gave the device yourself stays as well.
