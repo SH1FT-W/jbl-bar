@@ -40,7 +40,7 @@ Made for the **JBL Bar series with JBL One** (Bar 300, 500, 700, 800, 1000, 1300
 
 Features a model does not know are not created.
 
-**New in 26.11:** announcements with `tts.speak`, after which the bar gets its source, volume and standby back; the input as a select for automations; rear speaker volume, broadcast and deep sleep; power-on and playback time; audio format events survive a new IP address; and commands no longer fail now and then with "Server disconnected". Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** setup, entity names and messages in English, German, Dutch, French, Italian and Spanish, now including the rear speakers' device names; EQ bands from −12 to +12 dB like the app, and an EQ change no longer jumps back; a message instead of a silently lost EQ or sleep timer in standby; sound mode on bars that report it; rear volume as a sensor; rear entities only on bars with rears. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -170,7 +170,7 @@ data:
       custom_components.jbl_bar: debug
   ```
 
-When you open an [issue](https://github.com/SH1FT-W/jbl-bar/issues), attach the diagnostics (**Settings > Devices & services > JBL Bar > three dots > Download diagnostics**). IP address, MAC address and serial number are left out.
+When you open an [issue](https://github.com/SH1FT-W/jbl-bar/issues), attach the diagnostics (**Settings > Devices & services > JBL Bar > three dots > Download diagnostics**). IP address, MAC address, serial number and callback URL are left out.
 
 </details>
 

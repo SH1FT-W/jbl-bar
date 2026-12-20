@@ -116,6 +116,10 @@
       "bar": { "state_attributes": { "audio_format": { "name": "Format audio" } } }
     }
   },
+  "device": {
+    "rear_left": { "name": "{bar} enceinte arrière gauche" },
+    "rear_right": { "name": "{bar} enceinte arrière droite" }
+  },
   "exceptions": {
     "not_ready": { "message": "{host} ne répond pas : {error}" },
     "unreachable": { "message": "La barre de son ne répond pas : {error}" },

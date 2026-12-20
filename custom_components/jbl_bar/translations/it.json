@@ -116,6 +116,10 @@
       "bar": { "state_attributes": { "audio_format": { "name": "Formato audio" } } }
     }
   },
+  "device": {
+    "rear_left": { "name": "{bar} altoparlante posteriore sinistro" },
+    "rear_right": { "name": "{bar} altoparlante posteriore destro" }
+  },
   "exceptions": {
     "not_ready": { "message": "{host} non risponde: {error}" },
     "unreachable": { "message": "La soundbar non risponde: {error}" },

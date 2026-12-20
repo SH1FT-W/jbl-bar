@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Changed: the rear speakers are named in your language.** Their devices were always called "Rear Speaker Left"
+  and "Rear Speaker Right", now they follow the language of Home Assistant (English, German, Dutch, French, Italian
+  or Spanish). Entity IDs stay the same, a name you gave the device yourself stays as well.
+- **Fixed: error messages in English.** A few messages from the bar's answers ("no JSON answer", "unexpected
+  answer", "no XML answer") and some log lines were still in German.
+- **Changed: diagnostics show the options.** The announcement volume and whether a callback URL is set are now part
+  of the diagnostics; the callback URL itself is left out.
+
 ## 26.12.6 – 20.12.2026
 
 - **Added: Dutch, French, Italian and Spanish.** Setup, options, entity names and messages are now also available

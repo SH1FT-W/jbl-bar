@@ -261,9 +261,9 @@ class JBLBarClient:
         try:
             result = json.loads(text)
         except ValueError as err:
-            raise JBLBarCommandError(f"{name}: keine JSON-Antwort: {text[:80]!r}") from err
+            raise JBLBarCommandError(f"{name}: no JSON answer: {text[:80]!r}") from err
         if not isinstance(result, dict):
-            raise JBLBarCommandError(f"{name}: unerwartete Antwort {text[:80]!r}")
+            raise JBLBarCommandError(f"{name}: unexpected answer {text[:80]!r}")
         code = result.get("error_code")
         if code is not None and str(code) != "0":
             raise JBLBarCommandError(f"{name}: error_code {code}")
@@ -292,7 +292,7 @@ class JBLBarClient:
         try:
             return parse_info_ex(text)
         except ET.ParseError as err:
-            raise JBLBarCommandError("GetInfoEx: kein XML") from err
+            raise JBLBarCommandError("GetInfoEx: no XML answer") from err
 
     async def play_url(self, url: str, mime: str, title: str) -> None:
         """Play an http(s) URL on the bar: AVTransport `SetAVTransportURI`, then `Play`."""
@@ -335,7 +335,7 @@ class JBLBarClient:
                 pass
         except (TimeoutError, aiohttp.ClientError, OSError):
             # OSError wie bei den anderen Anfragen (z. B. Netz weg beim Entladen), sonst landete er als Fehler im Log
-            _LOGGER.debug("Abo %s ließ sich nicht abmelden", sid)
+            _LOGGER.debug("Subscription %s could not be cancelled", sid)
 
     @property
     def _event_url(self) -> str:

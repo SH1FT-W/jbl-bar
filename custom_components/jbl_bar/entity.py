@@ -59,6 +59,9 @@ def rear_device_info(coordinator: JBLBarCoordinator, channel: str) -> DeviceInfo
     identifiers = {(DOMAIN, f"{coordinator.unique_id}_rear_{channel}")}
     name = f"{bar} Rear Speaker {side}"
     model = f"{bar} Rear Speaker"
+    # Left and right get a translated name ("device" in strings.json); any other channel keeps the English one
+    translation_key = f"rear_{channel}" if channel in ("left", "right") else None
+    translation_placeholders = {"bar": bar} if translation_key else None
     if coordinator.device_id:
         return DeviceInfo(
             identifiers=identifiers,
@@ -66,8 +69,17 @@ def rear_device_info(coordinator: JBLBarCoordinator, channel: str) -> DeviceInfo
             manufacturer=MANUFACTURER,
             model=model,
             via_device_id=coordinator.device_id,
+            translation_key=translation_key,
+            translation_placeholders=translation_placeholders,
         )
-    return DeviceInfo(identifiers=identifiers, name=name, manufacturer=MANUFACTURER, model=model)
+    return DeviceInfo(
+        identifiers=identifiers,
+        name=name,
+        manufacturer=MANUFACTURER,
+        model=model,
+        translation_key=translation_key,
+        translation_placeholders=translation_placeholders,
+    )
 
 
 class JBLBarEntity(CoordinatorEntity[JBLBarCoordinator]):

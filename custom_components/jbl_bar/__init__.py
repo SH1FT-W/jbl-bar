@@ -144,7 +144,7 @@ def _resolve_ips(host: str) -> frozenset[str]:
     try:
         infos = socket.getaddrinfo(host, None)
     except OSError:
-        _LOGGER.warning("%s lässt sich nicht auflösen; Ereignisse der Bar werden abgelehnt, bis das klappt", host)
+        _LOGGER.warning("%s cannot be resolved; events from the bar are refused until it can", host)
         return frozenset()
     return frozenset(str(info[4][0]) for info in infos)
 

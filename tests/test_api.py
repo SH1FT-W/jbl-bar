@@ -34,8 +34,8 @@ async def client(hass: HomeAssistant) -> JBLBarClient:
     ("text", "status", "message"),
     [
         ("unknown command", 200, "unknown command"),
-        ("<html>", 200, "keine JSON-Antwort"),
-        ("[1]", 200, "unerwartete Antwort"),
+        ("<html>", 200, "no JSON answer"),
+        ("[1]", 200, "unexpected answer"),
         ('{"error_code":"1"}', 200, "error_code 1"),
         ("", 500, "HTTP 500"),
     ],
@@ -46,6 +46,13 @@ async def test_command_errors(
     aioclient_mock.post(URL, text=text, status=status)
     with pytest.raises(JBLBarCommandError, match=message):
         await client.command("getX")
+
+
+async def test_media_info_without_xml(aioclient_mock: AiohttpClientMocker, client: JBLBarClient) -> None:
+    """The message reaches the UI through the `{error}` placeholder, so it is English like the rest."""
+    aioclient_mock.post(f"http://{HOST}:{api.UPNP_PORT}/upnp/control/rendertransport1", text="<html")
+    with pytest.raises(JBLBarCommandError, match="GetInfoEx: no XML answer"):
+        await client.media_info()
 
 
 async def test_status_without_error_code(aioclient_mock: AiohttpClientMocker, client: JBLBarClient) -> None:

@@ -225,7 +225,7 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
             return await self.client.command(command, payload)
         except JBLBarCommandError as err:
             if "unknown command" in str(err):
-                _LOGGER.debug("%s: Bar kennt %s nicht", self.client.host, command)
+                _LOGGER.debug("%s: the bar does not know %s", self.client.host, command)
                 self.unsupported.add(command)
             else:
                 _LOGGER.debug("%s", err)
@@ -263,7 +263,7 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
             # erst der zweite in Folge macht die Entitäten „nicht verfügbar“.
             if self.data is not None and self._misses < MAX_MISSES:
                 self._misses += 1
-                _LOGGER.debug("%s: Aussetzer %s – alter Zustand bleibt: %s", self.client.host, self._misses, err)
+                _LOGGER.debug("%s: dropout %s, keeping the last state: %s", self.client.host, self._misses, err)
                 return self.data
             key = "unreachable" if isinstance(err, JBLBarConnectionError) else "update_failed"
             raise UpdateFailed(
@@ -668,11 +668,11 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 try:
                     if self._sid is None:
                         self._sid, timeout = await self.client.subscribe(callback_url, EVENT_TIMEOUT)
-                        _LOGGER.debug("Ereignisse von %s abonniert (%s)", self.client.host, callback_url)
+                        _LOGGER.debug("Subscribed to events of %s (%s)", self.client.host, callback_url)
                     else:
                         self._sid, timeout = await self.client.renew(self._sid, EVENT_TIMEOUT)
                 except JBLBarError as err:
-                    _LOGGER.debug("Ereignis-Abo bei %s: %s", self.client.host, err)
+                    _LOGGER.debug("Event subscription at %s: %s", self.client.host, err)
                     self._sid = None
                     delay = EVENT_RETRY
                 else:

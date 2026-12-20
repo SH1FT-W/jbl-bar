@@ -26,6 +26,17 @@ async def test_diagnostics_redacted(hass: HomeAssistant, setup) -> None:
     assert UNIQUE not in str(data).lower()
 
 
+async def test_diagnostics_show_options(hass: HomeAssistant, setup) -> None:
+    """Support needs to see whether a callback URL is set, but not the address itself."""
+    hass.config_entries.async_update_entry(
+        setup, options={"announce_volume": 30, "callback_url": "http://192.0.2.20:8080"}
+    )
+    await hass.async_block_till_done()
+    data = await async_get_config_entry_diagnostics(hass, setup)
+    assert data["options"] == {"announce_volume": 30, "callback_url": "**REDACTED**"}
+    assert "192.0.2.20" not in str(data)
+
+
 async def test_rear_added_later(hass: HomeAssistant, bar: FakeBar) -> None:
     rears = list(bar.rears)
     bar.rears.clear()

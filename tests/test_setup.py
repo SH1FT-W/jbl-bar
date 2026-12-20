@@ -14,6 +14,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from common import HOST, MAC, FakeBar
+from custom_components.jbl_bar.const import DOMAIN
 
 # Diese IDs benutzen bestehende Automationen und Dashboards, sie dürfen sich nie ändern.
 LEGACY_IDS = [
@@ -113,10 +114,27 @@ async def test_devices(hass: HomeAssistant, setup) -> None:
     assert bar_device.name == "JBL BAR 1000"
     assert bar_device.sw_version == "25.52.31.80.00"
     left = devices.async_get_device_by_identifier(("jbl_bar", "02:00:00:00:00:01_rear_left"), setup.entry_id)
-    assert left.name == "JBL BAR 1000 Rear Speaker Left"
+    # The setup fixture runs Home Assistant in German: the rear speakers are named in its language
+    assert left.name == "JBL BAR 1000 Rear-Speaker links"
     assert left.via_device_id == bar_device.id
     battery = er.async_get(hass).async_get("sensor.jbl_bar_1000_left_battery")
     assert battery.device_id == left.id
+    right = devices.async_get_device_by_identifier(("jbl_bar", "02:00:00:00:00:01_rear_right"), setup.entry_id)
+    assert right.name == "JBL BAR 1000 Rear-Speaker rechts"
+
+
+async def test_rear_device_names_in_english(hass: HomeAssistant, bar: FakeBar) -> None:
+    """In English the rear speakers keep the names they always had; the entity IDs never depend on them."""
+    hass.config.language = "en"
+    entry = MockConfigEntry(domain=DOMAIN, unique_id="02:00:00:00:00:01", data={CONF_HOST: HOST}, title="JBL BAR 1000")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    devices = dr.async_get(hass)
+    left = devices.async_get_device_by_identifier(("jbl_bar", "02:00:00:00:00:01_rear_left"), entry.entry_id)
+    right = devices.async_get_device_by_identifier(("jbl_bar", "02:00:00:00:00:01_rear_right"), entry.entry_id)
+    assert (left.name, right.name) == ("JBL BAR 1000 Rear Speaker Left", "JBL BAR 1000 Rear Speaker Right")
+    assert er.async_get(hass).async_get("sensor.jbl_bar_1000_left_battery").device_id == left.id
 
 
 async def test_device_info_is_not_used_as_a_dict(hass: HomeAssistant, bar: FakeBar) -> None:
