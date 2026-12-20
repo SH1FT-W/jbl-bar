@@ -186,6 +186,15 @@ async def test_reconfigure(
     assert not _update_listener_reports(report_usage)
 
 
+async def test_reconfigure_device_without_mac_is_not_jbl(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """A device that answers without a MAC is no JBL bar (as in the user step), not a different bar."""
+    result = await setup.start_reconfigure_flow(hass)
+    with patch.dict("common.DEVICE_INFO", {"wlan0_mac": ""}):
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {"base": "not_jbl"}
+
+
 async def test_reconfigure_starts_an_entry_waiting_for_the_bar(
     hass: HomeAssistant, bar: FakeBar, aioclient_mock: AiohttpClientMocker, report_usage: MagicMock
 ) -> None:

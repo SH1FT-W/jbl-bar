@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixed: Reconfigure names a device without a MAC address as not a JBL bar.** A device at the new address that
+  answers without a MAC address was reported as "a different soundbar". It now gets the same message as when adding
+  a bar: not a JBL One soundbar.
+
 ## 26.12.4 – 06.12.2026
 
 - **Fixed: EQ bands use the range of the JBL One app.** All seven bands now go from −12 to +12 dB. Before they
