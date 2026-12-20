@@ -90,6 +90,23 @@ async def test_notify_route_checks_sender(hass: HomeAssistant, bar: FakeBar, set
     assert hass.states.get("sensor.jbl_bar_1000_audio_format").state.startswith("ATMOS")
 
 
+async def test_notify_over_http_without_login(hass: HomeAssistant, bar: FakeBar, setup, hass_client_no_auth) -> None:
+    """A real NOTIFY request through HA's web server: the custom method is routed and the auth middleware lets it
+    through without a login; only the sender IP decides."""
+    client = await hass_client_no_auth()
+    path = f"/api/jbl_bar/notify/{setup.entry_id}"
+    # The test client sends from 127.0.0.1, which is not the bar: refused by our own check, not by HA's auth (401)
+    assert (await client.request("NOTIFY", path, data=NOTIFY)).status == 403
+    setup.runtime_data.host_ips = frozenset({"127.0.0.1"})
+    resp = await client.request("NOTIFY", path, data=NOTIFY, headers={"NT": "upnp:event", "SEQ": "0"})
+    assert resp.status == 200
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "ATMOS / DDP / 6ch / 48 kHz"
+    assert (await client.request("NOTIFY", "/api/jbl_bar/notify/nope", data=NOTIFY)).status == 404
+    # Other methods are not routed
+    assert (await client.post(path, data=NOTIFY)).status == 405
+
+
 async def test_subscribed(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     assert setup.runtime_data._sid == "uuid:abc"
 

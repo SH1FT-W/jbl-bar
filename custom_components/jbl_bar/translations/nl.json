@@ -1,0 +1,126 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "JBL Bar",
+        "description": "IP-adres van de soundbar (JBL One-app: Instellingen → Productinformatie).",
+        "data": { "host": "IP-adres" },
+        "data_description": { "host": "Tip: geef de bar in je router een vast adres, dan blijft hij ook na een herstart van de router bereikbaar." }
+      },
+      "confirm": { "description": "{name} ({host}) toevoegen?" },
+      "reconfigure": {
+        "description": "Nieuw IP-adres van de soundbar, bijvoorbeeld na een nieuwe router. Het moet dezelfde bar zijn.",
+        "data": { "host": "IP-adres" }
+      }
+    },
+    "error": {
+      "cannot_connect": "De soundbar reageert niet op dit adres.",
+      "not_jbl": "Dit apparaat reageert niet zoals een JBL One-soundbar."
+    },
+    "abort": {
+      "already_configured": "Deze soundbar is al ingesteld.",
+      "cannot_connect": "De soundbar reageert niet.",
+      "not_jbl": "Geen JBL One-soundbar.",
+      "reconfigure_successful": "Adres bijgewerkt.",
+      "wrong_device": "Op dit adres reageert een andere soundbar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opties",
+        "description": "Meldingen (bijvoorbeeld met tts.speak) onderbreken wat de bar op dat moment speelt. Daarna komen de bron (TV, HDMI of Bluetooth), het volume, het dempen en stand-by terug; andere streams worden niet hervat.\n\nDe callback-URL is het adres waarop de bar Home Assistant bereikt om het audioformaat door te geven. Laat het leeg, tenzij Home Assistant alleen HTTPS gebruikt: vul dan het adres in van iets dat de bar via gewoon http bereikt en dat doorstuurt naar Home Assistant, bijvoorbeeld {example}.",
+        "data": { "announce_volume": "Volume voor meldingen", "callback_url": "Callback-URL" },
+        "data_description": {
+          "announce_volume": "Volume voor meldingen. 0 houdt het huidige volume aan.",
+          "callback_url": "Optioneel. Een IP-adres is veiliger dan een hostnaam, omdat de bar namen misschien niet kan opzoeken. Een gewijzigde waarde opslaan laadt de integratie opnieuw."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Vul een adres in dat begint met http of https, gevolgd door een IP-adres of hostnaam en eventueel een poort."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "atmos_active": { "name": "Dolby Atmos" },
+      "rear_charging": { "name": "Opladen" },
+      "rear_docked": { "name": "Gekoppeld" },
+      "rear_online": { "name": "Verbonden" }
+    },
+    "button": {
+      "atmos": { "name": "Volgend Atmos-niveau" },
+      "bass": { "name": "Bas" },
+      "moment": { "name": "Moment" },
+      "calibration": { "name": "Ruimte kalibreren" },
+      "rear": { "name": "Achterluidsprekers" },
+      "hdmi": { "name": "Volgende HDMI-ingang" },
+      "hdmi_1": { "name": "HDMI 1" },
+      "hdmi_2": { "name": "HDMI 2" },
+      "hdmi_3": { "name": "HDMI 3" }
+    },
+    "number": {
+      "volume": { "name": "Volume" },
+      "eq_band": { "name": "EQ {band}" },
+      "audio_sync": { "name": "Audiosynchronisatie" }
+    },
+    "select": {
+      "source": {
+        "name": "Ingang",
+        "state": { "tv": "TV", "hdmi": "HDMI", "bluetooth": "Bluetooth" }
+      },
+      "eq_preset": { "name": "EQ-voorinstelling" },
+      "sound_mode": { "name": "Geluidsmodus", "state": { "standard": "Standaard", "music": "Muziek", "movie": "Film" } },
+      "broadcast": {
+        "name": "Broadcast",
+        "state": { "off": "Uit", "mono": "Mono", "stereo": "Stereo" }
+      },
+      "rear_volume": {
+        "name": "Volume achter",
+        "state": { "muted": "Gedempt", "low": "Laag", "medium": "Gemiddeld", "high": "Hoog" }
+      },
+      "sleep_timer": {
+        "name": "Slaaptimer",
+        "state": { "0": "Uit", "15": "15 min", "30": "30 min", "45": "45 min", "60": "1 uur", "90": "1,5 uur", "120": "2 uur" },
+        "state_attributes": { "remaining_minutes": { "name": "Resterende minuten" } }
+      }
+    },
+    "sensor": {
+      "source": {
+        "name": "Bron",
+        "state": { "tv": "TV", "hdmi": "HDMI",
+          "hdmi_1": "HDMI 1", "hdmi_2": "HDMI 2", "hdmi_3": "HDMI 3",
+          "bluetooth": "Bluetooth", "idle": "Geen", "other": "Overig" }
+      },
+      "play_medium": { "name": "Afspeelmedium" },
+      "power_on_time": { "name": "Inschakelduur" },
+      "playback_time": { "name": "Afspeelduur" },
+      "audio_format": { "name": "Audioformaat" },
+      "atmos_level": { "name": "Atmos-niveau" },
+      "rear_volume": {
+        "name": "Volume achter",
+        "state": { "muted": "Gedempt", "low": "Laag", "medium": "Gemiddeld", "high": "Hoog" }
+      },
+      "rear_battery": { "name": "Batterij" }
+    },
+    "switch": {
+      "power": { "name": "Aan/uit" },
+      "night_mode": { "name": "Nachtluisteren" },
+      "smart_mode": { "name": "Slimme modus" },
+      "pure_voice": { "name": "PureVoice" },
+      "feedback_tone": { "name": "Feedbacktonen" },
+      "deep_sleep": { "name": "Diepe slaap" }
+    },
+    "media_player": {
+      "bar": { "state_attributes": { "audio_format": { "name": "Audioformaat" } } }
+    }
+  },
+  "exceptions": {
+    "not_ready": { "message": "{host} reageert niet: {error}" },
+    "unreachable": { "message": "De soundbar reageert niet: {error}" },
+    "update_failed": { "message": "De soundbar gaf een onverwacht antwoord: {error}" },
+    "command_failed": { "message": "De soundbar heeft het commando niet geaccepteerd: {error}" },
+    "standby": { "message": "In stand-by negeert de soundbar deze instelling. Zet hem eerst aan." }
+  }
+}

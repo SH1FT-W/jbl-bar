@@ -1,0 +1,126 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "JBL Bar",
+        "description": "Indirizzo IP della soundbar (app JBL One: Impostazioni → Informazioni sul prodotto).",
+        "data": { "host": "Indirizzo IP" },
+        "data_description": { "host": "Suggerimento: assegna alla soundbar un indirizzo fisso nel router, così resta raggiungibile anche dopo un riavvio del router." }
+      },
+      "confirm": { "description": "Aggiungere {name} ({host})?" },
+      "reconfigure": {
+        "description": "Nuovo indirizzo IP della soundbar, ad esempio dopo un cambio di router. Deve essere la stessa soundbar.",
+        "data": { "host": "Indirizzo IP" }
+      }
+    },
+    "error": {
+      "cannot_connect": "La soundbar non risponde a questo indirizzo.",
+      "not_jbl": "Questo dispositivo non risponde come una soundbar JBL One."
+    },
+    "abort": {
+      "already_configured": "Questa soundbar è già configurata.",
+      "cannot_connect": "La soundbar non risponde.",
+      "not_jbl": "Non è una soundbar JBL One.",
+      "reconfigure_successful": "Indirizzo aggiornato.",
+      "wrong_device": "A questo indirizzo risponde un'altra soundbar."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opzioni",
+        "description": "Gli annunci (ad esempio con tts.speak) interrompono ciò che la soundbar sta riproducendo. Dopo tornano la sorgente (TV, HDMI o Bluetooth), il volume, il silenziamento e lo standby; gli altri stream non riprendono.\n\nL'URL di callback è l'indirizzo con cui la soundbar raggiunge Home Assistant per comunicare il formato audio. Lascialo vuoto, a meno che Home Assistant usi solo HTTPS: in quel caso inserisci l'indirizzo di qualcosa che la soundbar raggiunge in semplice http e che inoltra a Home Assistant, ad esempio {example}.",
+        "data": { "announce_volume": "Volume degli annunci", "callback_url": "URL di callback" },
+        "data_description": {
+          "announce_volume": "Volume degli annunci. 0 mantiene il volume attuale.",
+          "callback_url": "Facoltativo. Un indirizzo IP è più sicuro di un nome host, perché la soundbar potrebbe non risolvere i nomi. Salvare un valore modificato ricarica l'integrazione."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Inserisci un indirizzo che inizi con http o https, seguito da un indirizzo IP o da un nome host ed eventualmente da una porta."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "atmos_active": { "name": "Dolby Atmos" },
+      "rear_charging": { "name": "In carica" },
+      "rear_docked": { "name": "Agganciato" },
+      "rear_online": { "name": "Connesso" }
+    },
+    "button": {
+      "atmos": { "name": "Livello Atmos successivo" },
+      "bass": { "name": "Bassi" },
+      "moment": { "name": "Moment" },
+      "calibration": { "name": "Calibra la stanza" },
+      "rear": { "name": "Altoparlanti posteriori" },
+      "hdmi": { "name": "Ingresso HDMI successivo" },
+      "hdmi_1": { "name": "HDMI 1" },
+      "hdmi_2": { "name": "HDMI 2" },
+      "hdmi_3": { "name": "HDMI 3" }
+    },
+    "number": {
+      "volume": { "name": "Volume" },
+      "eq_band": { "name": "EQ {band}" },
+      "audio_sync": { "name": "Sincronizzazione audio" }
+    },
+    "select": {
+      "source": {
+        "name": "Ingresso",
+        "state": { "tv": "TV", "hdmi": "HDMI", "bluetooth": "Bluetooth" }
+      },
+      "eq_preset": { "name": "Preset EQ" },
+      "sound_mode": { "name": "Modalità audio", "state": { "standard": "Standard", "music": "Musica", "movie": "Film" } },
+      "broadcast": {
+        "name": "Broadcast",
+        "state": { "off": "Disattivato", "mono": "Mono", "stereo": "Stereo" }
+      },
+      "rear_volume": {
+        "name": "Volume posteriore",
+        "state": { "muted": "Muto", "low": "Basso", "medium": "Medio", "high": "Alto" }
+      },
+      "sleep_timer": {
+        "name": "Timer di spegnimento",
+        "state": { "0": "Disattivato", "15": "15 min", "30": "30 min", "45": "45 min", "60": "1 h", "90": "1,5 h", "120": "2 h" },
+        "state_attributes": { "remaining_minutes": { "name": "Minuti rimanenti" } }
+      }
+    },
+    "sensor": {
+      "source": {
+        "name": "Sorgente",
+        "state": { "tv": "TV", "hdmi": "HDMI",
+          "hdmi_1": "HDMI 1", "hdmi_2": "HDMI 2", "hdmi_3": "HDMI 3",
+          "bluetooth": "Bluetooth", "idle": "Nessuna", "other": "Altro" }
+      },
+      "play_medium": { "name": "Mezzo di riproduzione" },
+      "power_on_time": { "name": "Tempo di accensione" },
+      "playback_time": { "name": "Tempo di riproduzione" },
+      "audio_format": { "name": "Formato audio" },
+      "atmos_level": { "name": "Livello Atmos" },
+      "rear_volume": {
+        "name": "Volume posteriore",
+        "state": { "muted": "Muto", "low": "Basso", "medium": "Medio", "high": "Alto" }
+      },
+      "rear_battery": { "name": "Batteria" }
+    },
+    "switch": {
+      "power": { "name": "Accensione" },
+      "night_mode": { "name": "Ascolto notturno" },
+      "smart_mode": { "name": "Modalità intelligente" },
+      "pure_voice": { "name": "PureVoice" },
+      "feedback_tone": { "name": "Toni di conferma" },
+      "deep_sleep": { "name": "Sospensione profonda" }
+    },
+    "media_player": {
+      "bar": { "state_attributes": { "audio_format": { "name": "Formato audio" } } }
+    }
+  },
+  "exceptions": {
+    "not_ready": { "message": "{host} non risponde: {error}" },
+    "unreachable": { "message": "La soundbar non risponde: {error}" },
+    "update_failed": { "message": "La soundbar ha inviato una risposta inattesa: {error}" },
+    "command_failed": { "message": "La soundbar non ha accettato il comando: {error}" },
+    "standby": { "message": "In standby la soundbar ignora questa impostazione. Accendila prima." }
+  }
+}

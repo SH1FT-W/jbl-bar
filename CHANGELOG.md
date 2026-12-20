@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Added: Dutch, French, Italian and Spanish.** Setup, options, entity names and messages are now also available
+  in these languages.
+
 ## 26.12.5 – 20.12.2026
 
 - **Fixed: an EQ change no longer jumps back.** The bar reports a new EQ only about 4 seconds after it took it, but

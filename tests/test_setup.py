@@ -198,14 +198,36 @@ async def test_not_ready(hass: HomeAssistant, bar: FakeBar) -> None:
     assert [session.closed for session in bar.upnp_sessions] == [True]  # own session closed on failed setup too
 
 
+LANGUAGES = ("de", "en", "es", "fr", "it", "nl")
+
+
 async def test_media_player_translation_key(hass: HomeAssistant, setup) -> None:
     """Name = Gerätename, aber der translation_key bleibt, damit das Attribut audio_format übersetzt wird."""
     registry = er.async_get(hass).async_get("media_player.jbl_bar_1000")
     assert registry.translation_key == "bar"
     assert hass.states.get("media_player.jbl_bar_1000").attributes["friendly_name"] == "JBL BAR 1000"
-    for language in ("de", "en"):
+    for language in LANGUAGES:
         translations = await async_get_translations(hass, language, "entity", {"jbl_bar"})
         assert "component.jbl_bar.entity.media_player.bar.state_attributes.audio_format.name" in translations
+
+
+async def test_entity_names_collide_like_english(hass: HomeAssistant) -> None:
+    """Each language keeps the entity names apart the same way as English (same name only where English has it)."""
+
+    def collisions(language: str) -> set[frozenset[str]]:
+        names: dict[str, set[str]] = {}
+        for key, value in translations[language].items():
+            if key.endswith(".name") and ".state_attributes." not in key:
+                names.setdefault(value, set()).add(key)
+        return {frozenset(keys) for keys in names.values() if len(keys) > 1}
+
+    translations = {
+        language: await async_get_translations(hass, language, "entity", {"jbl_bar"}) for language in LANGUAGES
+    }
+    for language in LANGUAGES:
+        # Missing keys fall back to English: make sure the language file itself was loaded
+        assert language == "en" or translations[language] != translations["en"], language
+        assert collisions(language) == collisions("en"), language
 
 
 async def test_entity_names_unique(hass: HomeAssistant, setup) -> None:

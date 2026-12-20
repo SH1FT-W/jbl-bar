@@ -1,0 +1,126 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "JBL Bar",
+        "description": "Dirección IP de la barra de sonido (app JBL One: Ajustes → Información del producto).",
+        "data": { "host": "Dirección IP" },
+        "data_description": { "host": "Consejo: asigna a la barra una dirección fija en tu router para que siga accesible después de reiniciarlo." }
+      },
+      "confirm": { "description": "¿Añadir {name} ({host})?" },
+      "reconfigure": {
+        "description": "Nueva dirección IP de la barra de sonido, por ejemplo tras cambiar de router. Tiene que ser la misma barra.",
+        "data": { "host": "Dirección IP" }
+      }
+    },
+    "error": {
+      "cannot_connect": "La barra de sonido no responde en esta dirección.",
+      "not_jbl": "Este dispositivo no responde como una barra de sonido JBL One."
+    },
+    "abort": {
+      "already_configured": "Esta barra de sonido ya está configurada.",
+      "cannot_connect": "La barra de sonido no responde.",
+      "not_jbl": "No es una barra de sonido JBL One.",
+      "reconfigure_successful": "Dirección actualizada.",
+      "wrong_device": "En esta dirección responde otra barra de sonido."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Opciones",
+        "description": "Los avisos (por ejemplo con tts.speak) interrumpen lo que está reproduciendo la barra. Después vuelven la fuente (TV, HDMI o Bluetooth), el volumen, el silencio y el modo de espera; otras transmisiones no se reanudan.\n\nLa URL de retorno es la dirección con la que la barra llega a Home Assistant para informar del formato de audio. Déjala vacía, salvo que Home Assistant solo funcione con HTTPS: en ese caso, introduce la dirección de algo que la barra alcance por http simple y que reenvíe a Home Assistant, por ejemplo {example}.",
+        "data": { "announce_volume": "Volumen de los avisos", "callback_url": "URL de retorno" },
+        "data_description": {
+          "announce_volume": "Volumen de los avisos. 0 mantiene el volumen actual.",
+          "callback_url": "Opcional. Una dirección IP es más segura que un nombre de host, porque puede que la barra no resuelva nombres. Guardar un valor cambiado recarga la integración."
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "Introduce una dirección que empiece por http o https, seguida de una dirección IP o un nombre de host y, opcionalmente, un puerto."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "atmos_active": { "name": "Dolby Atmos" },
+      "rear_charging": { "name": "Cargando" },
+      "rear_docked": { "name": "Acoplado" },
+      "rear_online": { "name": "Conectado" }
+    },
+    "button": {
+      "atmos": { "name": "Siguiente nivel Atmos" },
+      "bass": { "name": "Graves" },
+      "moment": { "name": "Moment" },
+      "calibration": { "name": "Calibrar la sala" },
+      "rear": { "name": "Altavoces traseros" },
+      "hdmi": { "name": "Siguiente entrada HDMI" },
+      "hdmi_1": { "name": "HDMI 1" },
+      "hdmi_2": { "name": "HDMI 2" },
+      "hdmi_3": { "name": "HDMI 3" }
+    },
+    "number": {
+      "volume": { "name": "Volumen" },
+      "eq_band": { "name": "EQ {band}" },
+      "audio_sync": { "name": "Sincronización de audio" }
+    },
+    "select": {
+      "source": {
+        "name": "Entrada",
+        "state": { "tv": "TV", "hdmi": "HDMI", "bluetooth": "Bluetooth" }
+      },
+      "eq_preset": { "name": "Preajuste de EQ" },
+      "sound_mode": { "name": "Modo de sonido", "state": { "standard": "Estándar", "music": "Música", "movie": "Película" } },
+      "broadcast": {
+        "name": "Difusión",
+        "state": { "off": "Desactivada", "mono": "Mono", "stereo": "Estéreo" }
+      },
+      "rear_volume": {
+        "name": "Volumen trasero",
+        "state": { "muted": "Silenciado", "low": "Bajo", "medium": "Medio", "high": "Alto" }
+      },
+      "sleep_timer": {
+        "name": "Temporizador de apagado",
+        "state": { "0": "Desactivado", "15": "15 min", "30": "30 min", "45": "45 min", "60": "1 h", "90": "1,5 h", "120": "2 h" },
+        "state_attributes": { "remaining_minutes": { "name": "Minutos restantes" } }
+      }
+    },
+    "sensor": {
+      "source": {
+        "name": "Fuente",
+        "state": { "tv": "TV", "hdmi": "HDMI",
+          "hdmi_1": "HDMI 1", "hdmi_2": "HDMI 2", "hdmi_3": "HDMI 3",
+          "bluetooth": "Bluetooth", "idle": "Ninguna", "other": "Otra" }
+      },
+      "play_medium": { "name": "Medio de reproducción" },
+      "power_on_time": { "name": "Tiempo encendida" },
+      "playback_time": { "name": "Tiempo de reproducción" },
+      "audio_format": { "name": "Formato de audio" },
+      "atmos_level": { "name": "Nivel Atmos" },
+      "rear_volume": {
+        "name": "Volumen trasero",
+        "state": { "muted": "Silenciado", "low": "Bajo", "medium": "Medio", "high": "Alto" }
+      },
+      "rear_battery": { "name": "Batería" }
+    },
+    "switch": {
+      "power": { "name": "Encendido" },
+      "night_mode": { "name": "Escucha nocturna" },
+      "smart_mode": { "name": "Modo inteligente" },
+      "pure_voice": { "name": "PureVoice" },
+      "feedback_tone": { "name": "Tonos de confirmación" },
+      "deep_sleep": { "name": "Suspensión profunda" }
+    },
+    "media_player": {
+      "bar": { "state_attributes": { "audio_format": { "name": "Formato de audio" } } }
+    }
+  },
+  "exceptions": {
+    "not_ready": { "message": "{host} no responde: {error}" },
+    "unreachable": { "message": "La barra de sonido no responde: {error}" },
+    "update_failed": { "message": "La barra de sonido envió una respuesta inesperada: {error}" },
+    "command_failed": { "message": "La barra de sonido no aceptó el comando: {error}" },
+    "standby": { "message": "En modo de espera, la barra de sonido ignora este ajuste. Enciéndela primero." }
+  }
+}

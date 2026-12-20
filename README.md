@@ -78,7 +78,7 @@ Only the raw values that were disabled by default (`transport_state`, …) and t
 <a id="entities"></a>
 ## Entities
 
-IDs for a bar named "JBL Bar 1000", the same as in `jbl_integration`. Names are in English and German.
+IDs for a bar named "JBL Bar 1000", the same as in `jbl_integration`. Names are in English, German, Dutch, French, Italian and Spanish.
 
 | Entity | Shows |
 |:--|:--|
