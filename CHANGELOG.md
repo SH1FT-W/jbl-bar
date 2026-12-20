@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.5 – 20.12.2026
+
 - **Fixed: an EQ change no longer jumps back.** The bar reports a new EQ only about 4 seconds after it took it, but
   the integration read it back after one second. The preset and the bands then showed the old values for up to a
   minute, and changing a second band in that time sent the old value of the first one along. The integration now
