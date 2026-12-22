@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.9 – 22.12.2026
+
 - **Fixed: a scene sets all EQ bands.** A scene, or one action with several EQ bands as target, kept only the last
   band: every band was sent on its own together with the old values of the others. Bands set at the same moment now go
   to the bar in one command.
