@@ -6,7 +6,6 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
 - Repo ist **öffentlich**: nichts Persönliches ins Repo (keine Namen, echten IPs/MACs/Seriennummern, Heimnetz-Details,
   lokalen Pfade). Testdaten bleiben fiktiv (192.0.2.x, 02:00:00:00:00:01).
 - README, CHANGELOG, Release-Notizen, Issue-Texte und Commit-Texte auf Englisch.
-- Lokal committen ok, Push und Releases nur nach Rückfrage.
 
 ## Protokoll (aus der JBL-One-App 2026-10 ausgelesen, an der Test-Bar geprüft)
 
@@ -77,7 +76,6 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
 
 ## Version
 
-Versionen über `tools/next-version` (globale Regeln), Tag/Titel ohne v = genau die manifest-Version;
 `CHANGELOG.md` `## YY.M.N – DD.MM.YYYY`, englisch. Die Versions-Badge im README liest die manifest.json selbst.
 
 ## Prüfen
