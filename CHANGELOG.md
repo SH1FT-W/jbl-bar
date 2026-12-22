@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.8 – 22.12.2026
+
 - **Changed: a source the bar does not have is an error.** `media_player.select_source` with a wrong name was sent to
   the bar and shown as done. Now a message lists the possible sources. Upper and lower case no longer matter, and
   `HDMI1` to `HDMI3` select a single input.
