@@ -125,6 +125,9 @@
     "unreachable": { "message": "La barra de sonido no responde: {error}" },
     "update_failed": { "message": "La barra de sonido envió una respuesta inesperada: {error}" },
     "command_failed": { "message": "La barra de sonido no aceptó el comando: {error}" },
-    "standby": { "message": "En modo de espera, la barra de sonido ignora este ajuste. Enciéndela primero." }
+    "standby": { "message": "En modo de espera, la barra de sonido ignora este ajuste. Enciéndela primero." },
+    "unknown_source": {
+      "message": "La barra de sonido no tiene la fuente «{source}». Posibles: {sources}."
+    }
   }
 }

@@ -125,6 +125,9 @@
     "unreachable": { "message": "La soundbar non risponde: {error}" },
     "update_failed": { "message": "La soundbar ha inviato una risposta inattesa: {error}" },
     "command_failed": { "message": "La soundbar non ha accettato il comando: {error}" },
-    "standby": { "message": "In standby la soundbar ignora questa impostazione. Accendila prima." }
+    "standby": { "message": "In standby la soundbar ignora questa impostazione. Accendila prima." },
+    "unknown_source": {
+      "message": "La soundbar non ha la sorgente «{source}». Possibili: {sources}."
+    }
   }
 }

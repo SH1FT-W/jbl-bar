@@ -125,6 +125,9 @@
     "unreachable": { "message": "La barre de son ne répond pas : {error}" },
     "update_failed": { "message": "La barre de son a envoyé une réponse inattendue : {error}" },
     "command_failed": { "message": "La barre de son n'a pas accepté la commande : {error}" },
-    "standby": { "message": "En veille, la barre de son ignore ce réglage. Allumez-la d'abord." }
+    "standby": { "message": "En veille, la barre de son ignore ce réglage. Allumez-la d'abord." },
+    "unknown_source": {
+      "message": "La barre de son n'a pas de source « {source} ». Possibles : {sources}."
+    }
   }
 }

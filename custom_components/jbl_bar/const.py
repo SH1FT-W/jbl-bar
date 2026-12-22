@@ -20,6 +20,8 @@ EVENT_RETRY: Final = 300
 
 # Quellen, die `setMediaSource` annimmt, und ihre Anzeigenamen (auch Rückweg aus `getStreamingStatus`).
 SOURCES: Final = {"TV": "TV", "HDMI": "HDMI", "BT": "Bluetooth"}
+# Single HDMI inputs `setMediaSource` takes as well; not every bar has all three
+HDMI_INPUTS: Final = ("HDMI1", "HDMI2", "HDMI3")
 SOURCE_ALIASES: Final = {"BLUETOOTH": "BT", "HDMI1": "HDMI", "HDMI2": "HDMI", "HDMI3": "HDMI"}
 
 # 7-Band-EQ (JBL One 3.0): Frequenz → Index in `eq_payload.gain`; 125 Hz geht tiefer als die anderen.

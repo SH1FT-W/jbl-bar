@@ -18,10 +18,11 @@ from homeassistant.components.media_player import (
     async_process_play_media_url,
 )
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
-from .const import CONF_ANNOUNCE_VOLUME, SOURCES
+from .const import CONF_ANNOUNCE_VOLUME, DOMAIN, HDMI_INPUTS, SOURCES
 from .coordinator import JBLBarConfigEntry, JBLBarCoordinator
 from .entity import JBLBarEntity
 
@@ -125,7 +126,16 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
         await self._run(self.coordinator.async_set_mute(mute))
 
     async def async_select_source(self, source: str) -> None:
-        key = next((k for k, name in SOURCES.items() if name == source), source)
+        wanted = source.strip().upper()
+        key = next((k for k, name in SOURCES.items() if wanted in (k, name.upper())), None)
+        if key is None and wanted in HDMI_INPUTS:
+            key = wanted  # a single input, as the bar names it
+        if key is None:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN,
+                translation_key="unknown_source",
+                translation_placeholders={"source": source, "sources": ", ".join([*SOURCES.values(), *HDMI_INPUTS])},
+            )
         await self._run(self.coordinator.async_set_source(key))
 
     async def async_media_play(self) -> None:

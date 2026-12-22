@@ -125,6 +125,9 @@
     "unreachable": { "message": "De soundbar reageert niet: {error}" },
     "update_failed": { "message": "De soundbar gaf een onverwacht antwoord: {error}" },
     "command_failed": { "message": "De soundbar heeft het commando niet geaccepteerd: {error}" },
-    "standby": { "message": "In stand-by negeert de soundbar deze instelling. Zet hem eerst aan." }
+    "standby": { "message": "In stand-by negeert de soundbar deze instelling. Zet hem eerst aan." },
+    "unknown_source": {
+      "message": "De soundbar heeft geen bron ‘{source}’. Mogelijk: {sources}."
+    }
   }
 }

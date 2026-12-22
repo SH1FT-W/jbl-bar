@@ -320,3 +320,21 @@ async def test_standby_polls_only_power(hass: HomeAssistant, bar: FakeBar, setup
     assert "getPlayerStatus" in names and ("soap", "GetInfoEx") in bar.calls
     assert "getSmartMode" in names  # Einstellungen gleich mit
     assert hass.states.get(PLAYER).state == "playing"
+
+
+async def test_select_source_by_name(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """Upper or lower case does not matter, single HDMI inputs work, a source the bar does not have is an error."""
+    player = "media_player.jbl_bar_1000"
+    for source in ("bluetooth", "hdmi", "HDMI2", "TV"):
+        await hass.services.async_call(
+            "media_player", "select_source", {"entity_id": player, "source": source}, blocking=True
+        )
+    sent = [{"media_source": key} for key in ("BT", "HDMI", "HDMI2", "TV")]
+    assert bar.commands("setMediaSource") == sent
+    with pytest.raises(ServiceValidationError) as err:
+        await hass.services.async_call(
+            "media_player", "select_source", {"entity_id": player, "source": "Radio"}, blocking=True
+        )
+    assert err.value.translation_key == "unknown_source"
+    assert bar.commands("setMediaSource") == sent
+    assert hass.states.get(player).attributes["source"] == "TV"
