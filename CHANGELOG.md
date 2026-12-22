@@ -5,6 +5,8 @@
 - **Fixed: one dropped connection no longer makes everything unavailable.** When the bar answered its state but
   dropped a settings request (EQ, sleep timer, rear speakers and so on), all entities became unavailable until the
   next poll and the log showed an unexpected error. The last settings now stay and are read again.
+- **Fixed: Dolby Atmos and the audio format end in standby.** Switched off during a film, "Dolby Atmos" stayed on and
+  the audio format stayed until something else played. In standby they are now off and unknown.
 
 ## 26.12.7 – 20.12.2026
 

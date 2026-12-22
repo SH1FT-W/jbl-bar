@@ -110,7 +110,7 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
 
     @property
     def extra_state_attributes(self) -> dict[str, str | None]:
-        return {"audio_format": self.coordinator.data.audio_format}
+        return {"audio_format": self.coordinator.data.current_audio_format}
 
     async def async_turn_on(self) -> None:
         await self._run(self.coordinator.async_set_power(True))

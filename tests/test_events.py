@@ -362,3 +362,23 @@ async def test_audio_format_not_restored_in_standby(hass: HomeAssistant, bar: Fa
 async def test_audio_format_unknown_stays_unknown(hass: HomeAssistant, bar: FakeBar) -> None:
     await _setup_with_last_format(hass, None)
     assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "unknown"
+
+
+async def test_nothing_playing_in_standby(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """Switched off during a Dolby Atmos film: Atmos and the audio format do not stay until the next film."""
+    bar.state["is_atmos"] = "true"
+    coordinator = setup.runtime_data
+    coordinator.handle_notify(NOTIFY)
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.jbl_bar_1000_atmos_active").state == "on"
+    bar.state["power"] = "1"
+    await coordinator.async_refresh()
+    assert hass.states.get("binary_sensor.jbl_bar_1000_atmos_active").state == "off"
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "unknown"
+    assert hass.states.get("media_player.jbl_bar_1000").attributes["audio_format"] is None
+    # Back on with the same format: the bar does not report it again, so the last one counts
+    bar.state["power"] = "0"
+    await coordinator.async_refresh()
+    assert hass.states.get("binary_sensor.jbl_bar_1000_atmos_active").state == "on"
+    assert hass.states.get("sensor.jbl_bar_1000_audio_format").state == "ATMOS / DDP / 6ch / 48 kHz"

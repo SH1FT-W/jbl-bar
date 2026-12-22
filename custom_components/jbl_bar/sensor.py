@@ -66,7 +66,7 @@ SENSORS = (
     # Same ID as the "Play Medium" sensor of jbl_integration, disabled by default like there. Free text, the set of
     # values is open (streaming services).
     JBLBarSensorDescription(key="play_medium", value=_play_medium, command=None, entity_registry_enabled_default=False),
-    JBLBarSensorDescription(key="audio_format", value=lambda s: s.audio_format, command="getStreamingStatus"),
+    JBLBarSensorDescription(key="audio_format", value=lambda s: s.current_audio_format, command="getStreamingStatus"),
     JBLBarSensorDescription(
         key="atmos_level",
         value=lambda s: s.atmos_level,

@@ -98,6 +98,11 @@ class JBLBarState:
     stream_info: dict[str, Any] = field(default_factory=dict)
 
     @property
+    def current_audio_format(self) -> str | None:
+        """Incoming audio format; none in standby. The last one is kept, the bar only reports it when it changes."""
+        return None if self.power is False else self.audio_format
+
+    @property
     def eq_gains(self) -> list[float]:
         """Verstärkung der Bänder des aktiven Presets."""
         preset = self.eq_presets.get(self.eq_active_id or "")
@@ -246,6 +251,8 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 # sonst bleiben sie nach einem HA-Neustart im Standby „nicht verfügbar“.
                 self._misses = 0
                 self._standby = True
+                # Nothing plays in standby; the bar is not asked, so the last answer would stay forever
+                state.streaming = state.atmos_active = False
                 if slow:
                     await self._refresh_settings(state)
                 return state
