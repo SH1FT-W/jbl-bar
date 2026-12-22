@@ -14,13 +14,15 @@
 <meta property="og:image" content="https://sh1ft-w.github.io/jbl-bar/images/readme-title-social.png">
 <link rel="icon" href="logo.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
 /* JBL-Bar-Palette: helles Grau bei Tag, fast Schwarz bei Nacht, ein Akzent in JBL-Orange */
 :root {
-  --accent: #D95A00; --accent-ink: #C24F00; --on-accent: #1A0A00;
-  --orange: #FF6A00; --orange-ink: #C24F00; --orange-tint: rgba(255,106,0,0.12); --orange-glow: rgba(255,106,0,0.38);
+  --accent: #D95A00; --accent-ink: #AE4600; --on-accent: #1A0A00;
+  --orange: #FF6A00; --orange-ink: #AE4600; --orange-tint: rgba(255,106,0,0.12); --orange-glow: rgba(255,106,0,0.38);
   --font: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --display: "Archivo", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -129,7 +131,8 @@ section.tint { background: var(--bg-2); }
 .eq-head b { font-family: var(--display); font-size: 18px; }
 .presets { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 16px; }
 .presets span { font-size: 12px; font-weight: 600; padding: 6px 11px; border-radius: 999px; background: var(--chip); color: var(--ink-2); }
-.presets span.on { background: var(--orange); color: var(--on-accent); }
+.presets span.on { background: var(--orange); color: #1A0A00; }
+.presets span.on span { background: none; color: inherit; padding: 0; }
 .bands { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 26px; height: 190px; }
 .band { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 10px; min-width: 0; }
 .band .col { position: relative; width: 8px; border-radius: 4px; background: var(--chip); height: 100%; }
@@ -275,7 +278,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">JBL Bar</a>
+    <a class="brand" href="#top"><img src="logo.png" alt="" width="28" height="28">JBL Bar</a>
     <div class="nav-links">
       <a href="#new"><span class="en">New</span><span class="de">Neu</span></a>
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
@@ -340,7 +343,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
     </div>
     <div class="reveal">
       <table class="tbl ctl">
-        <thead><tr><th></th><th><span class="en">See</span><span class="de">Sehen</span></th><th><span class="en">Change</span><span class="de">Ändern</span></th></tr></thead>
+        <thead><tr><th><span class="en">Function</span><span class="de">Funktion</span></th><th><span class="en">See</span><span class="de">Sehen</span></th><th><span class="en">Change</span><span class="de">Ändern</span></th></tr></thead>
         <tbody>
           <tr><td><span class="en">Power, read from the bar instead of guessed</span><span class="de">Ein/Aus, von der Bar gelesen statt geraten</span></td><td>✓</td><td>✓</td></tr>
           <tr><td><span class="en">Volume, mute, source (TV, HDMI, Bluetooth)</span><span class="de">Lautstärke, Stumm, Quelle (TV, HDMI, Bluetooth)</span></td><td>✓</td><td>✓</td></tr>
@@ -369,7 +372,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
       <h2><span class="en">Seven bands.<br>Your own preset.</span><span class="de">Sieben Bänder.<br>Dein eigenes Preset.</span></h2>
       <ul class="points">
         <li><b><span class="en">Presets</span><span class="de">Presets</span></b><span><span class="en">JBL SIGNATURE, VOCAL, ENERGETIC, CHILL and your own, as a select.</span><span class="de">JBL SIGNATURE, VOCAL, ENERGETIC, CHILL und das eigene, als Auswahl.</span></span></li>
-        <li><b><span class="en">Every band</span><span class="de">Jedes Band</span></b><span><span class="en">125 Hz to 8 kHz from −6 to +6 dB (125 Hz down to −9 dB). Changing a band creates your own preset.</span><span class="de">125 Hz bis 8 kHz von −6 bis +6 dB (125 Hz bis −9 dB). Ein geändertes Band legt das eigene Preset an.</span></span></li>
+        <li><b><span class="en">Every band</span><span class="de">Jedes Band</span></b><span><span class="en">125 Hz to 8 kHz from −12 to +12 dB, like in the app. Changing a band creates your own preset.</span><span class="de">125 Hz bis 8 kHz von −12 bis +12 dB, wie in der App. Ein geändertes Band legt das eigene Preset an.</span></span></li>
         <li><b><span class="en">Remote buttons</span><span class="de">Fernbedienungstasten</span></b><span><span class="en">Atmos level, bass, Moment, room calibration and rear speakers as buttons.</span><span class="de">Atmos-Stufe, Bass, Moment, Raumkalibrierung und Rear-Speaker als Tasten.</span></span></li>
       </ul>
     </div>
@@ -398,15 +401,17 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
         <thead><tr><th><span class="en">Platform</span><span class="de">Plattform</span></th><th><span class="en">Entity</span><span class="de">Entität</span></th><th><span class="en">Note</span><span class="de">Hinweis</span></th></tr></thead>
         <tbody>
           <tr><td><span class="en">Media player</span><span class="de">Mediaplayer</span></td><td><code>media_player.jbl_bar_1000</code></td><td><span class="en">Main control</span><span class="de">Hauptsteuerung</span></td></tr>
-          <tr><td><span class="en">Switch</span><span class="de">Schalter</span></td><td><code>power</code> <code>nightmode</code> <code>smart_mode</code> <code>pure_voice</code> <code>feedback_tone</code></td><td></td></tr>
+          <tr><td><span class="en">Switch</span><span class="de">Schalter</span></td><td><code>power</code> <code>nightmode</code> <code>smart_mode</code> <code>pure_voice</code> <code>feedback_tone</code> <code>deep_sleep</code></td><td><span class="en">Deep sleep only where the bar has it</span><span class="de">Deep Sleep nur, wo die Bar es hat</span></td></tr>
           <tr><td><span class="en">Number</span><span class="de">Zahl</span></td><td><code>volume</code></td><td><span class="en">0 to 100 %, 3 % steps like on the bar</span><span class="de">0 bis 100 %, 3-%-Stufen wie an der Bar</span></td></tr>
           <tr><td><span class="en">Number</span><span class="de">Zahl</span></td><td><code>125hz</code> … <code>8000hz</code></td><td><span class="en">EQ bands</span><span class="de">EQ-Bänder</span></td></tr>
           <tr><td><span class="en">Number</span><span class="de">Zahl</span></td><td><code>audio_sync</code></td><td>0 … 250 ms</td></tr>
-          <tr><td><span class="en">Select</span><span class="de">Auswahl</span></td><td><code>source</code> <code>eq_preset</code> <code>sleep_timer</code></td><td><span class="en">Remaining time as an attribute</span><span class="de">Restzeit als Attribut</span></td></tr>
+          <tr><td><span class="en">Select</span><span class="de">Auswahl</span></td><td><code>source</code> <code>eq_preset</code> <code>sleep_timer</code></td><td><span class="en">Sleep timer with the remaining time as an attribute</span><span class="de">Sleep-Timer mit der Restzeit als Attribut</span></td></tr>
+          <tr><td><span class="en">Select</span><span class="de">Auswahl</span></td><td><code>sound_mode</code> <code>broadcast</code> <code>rear_volume</code></td><td><span class="en">Only where the bar has them; rear volume while the rears are detached</span><span class="de">Nur, wo die Bar sie hat; Rear-Lautstärke bei abgenommenen Rears</span></td></tr>
           <tr><td>Sensor</td><td><code>source</code> <code>play_medium</code> <code>audio_format</code> <code>atmos_level</code></td><td><span class="en"><code>play_medium</code> also shows streams (AirPlay, Cast), disabled by default</span><span class="de"><code>play_medium</code> zeigt auch Streams (AirPlay, Cast), standardmäßig deaktiviert</span></td></tr>
+          <tr><td>Sensor</td><td><code>rear_volume</code> <code>power_on_time</code> <code>playback_time</code></td><td><span class="en">Diagnostics, only where the bar reports them</span><span class="de">Diagnose, nur wo die Bar sie meldet</span></td></tr>
           <tr><td>Sensor</td><td><code>left_battery</code> <code>right_battery</code></td><td><span class="en">Per rear speaker</span><span class="de">Je Rear-Speaker</span></td></tr>
           <tr><td><span class="en">Binary sensor</span><span class="de">Binärsensor</span></td><td><code>atmos_active</code> <code>left/right_charging</code> <code>_docked</code> <code>_online</code></td><td></td></tr>
-          <tr><td><span class="en">Button</span><span class="de">Taste</span></td><td><code>atmos</code> <code>bass</code> <code>moment</code> <code>calibration</code> <code>rear</code></td><td><span class="en">The remote's buttons</span><span class="de">Tasten der Fernbedienung</span></td></tr>
+          <tr><td><span class="en">Button</span><span class="de">Taste</span></td><td><code>atmos</code> <code>bass</code> <code>moment</code> <code>calibration</code> <code>rear</code> <code>hdmi</code> <code>hdmi_1</code> … <code>hdmi_3</code></td><td><span class="en">The remote's buttons; one per HDMI input, disabled by default</span><span class="de">Tasten der Fernbedienung; je HDMI-Eingang eine, standardmäßig deaktiviert</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -458,7 +463,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
           <li><span class="name"><span class="en">A JBL Bar with JBL One in the same network</span><span class="de">Eine JBL Bar mit JBL One im selben Netz</span></span><span class="tg"><span class="en">Required</span><span class="de">Nötig</span></span></li>
           <li><span class="name"><span class="en">Internal URL as an IP address, for audio format and announcements</span><span class="de">Interne URL als IP-Adresse, für Audioformat und Ansagen</span></span><span class="tg opt"><span class="en">Recommended</span><span class="de">Empfohlen</span></span></li>
         </ul>
-        <p class="note"><span class="en">Tested on a Bar 1000 (firmware 25.52). Users also run it on a Bar 1000 MK2 (OneOS 4.0), a Bar 800 and a Bar 500. Bar 300, 700 and 1300 speak the same interface.</span><span class="de">Getestet an einer Bar 1000 (Firmware 25.52). Nutzer betreiben sie außerdem an einer Bar 1000 MK2 (OneOS 4.0), einer Bar 800 und einer Bar 500. Bar 300, 700 und 1300 sprechen dieselbe Schnittstelle.</span></p>
+        <p class="note"><span class="en">Tested on a Bar 1000 (firmware 25.52). Users also run it on a Bar 1000 MK2 (OneOS 4.0), a Bar 1300 MK2, a Bar 800, a Bar 500 and a Bar 300. The other bars with JBL One speak the same interface.</span><span class="de">Getestet an einer Bar 1000 (Firmware 25.52). Nutzer betreiben sie außerdem an einer Bar 1000 MK2 (OneOS 4.0), einer Bar 1300 MK2, einer Bar 800, einer Bar 500 und einer Bar 300. Die übrigen Bars mit JBL One sprechen dieselbe Schnittstelle.</span></p>
       </div>
       <div class="panel full reveal" id="migrate">
         <h3><span class="en">Coming from <code>jbl_integration</code></span><span class="de">Umstieg von <code>jbl_integration</code></span></h3>
@@ -493,7 +498,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
       <details><summary><span class="en">What does an announcement interrupt?</span><span class="de">Was unterbricht eine Ansage?</span></summary><p><span class="en">Everything, including the TV sound. Changes made during an announcement are overwritten by the restore, and a restart or reload during one restores nothing.</span><span class="de">Alles, auch den Fernsehton. Änderungen während einer Ansage überschreibt die Wiederherstellung, und ein Neustart oder Neuladen mittendrin stellt nichts wieder her.</span></p></details>
       <details><summary><span class="en">All entities are unavailable. What now?</span><span class="de">Alle Entitäten sind nicht verfügbar. Was nun?</span></summary><p><span class="en">The bar does not answer at its IP address. Check in your router whether it got a new one and enter it with Reconfigure. A single dropout, for example while going to standby, is bridged.</span><span class="de">Die Bar antwortet nicht unter ihrer IP-Adresse. Im Router nachsehen, ob sie eine neue bekommen hat, und über Neu konfigurieren eintragen. Ein einzelner Aussetzer, etwa beim Wechsel in den Standby, wird überbrückt.</span></p></details>
       <details><summary><span class="en">The audio format stays empty, or announcements are silent.</span><span class="de">Das Audioformat bleibt leer oder Ansagen sind stumm.</span></summary><p><span class="en">The bar cannot reach Home Assistant. Check the internal URL in the network settings (an IP address, not a host name) and whether a firewall blocks port 8123 from the bar's network. If Home Assistant only serves HTTPS, enter a callback URL under Configure: the plain http address of something that forwards to Home Assistant, for example a reverse proxy.</span><span class="de">Die Bar erreicht Home Assistant nicht. Interne URL in den Netzwerk-Einstellungen prüfen (IP-Adresse, kein Hostname) und ob eine Firewall Port 8123 aus dem Netz der Bar sperrt. Spricht Home Assistant nur HTTPS, unter Konfigurieren eine Callback-URL eintragen: die http-Adresse von etwas, das an Home Assistant weiterleitet, zum Beispiel ein Reverse-Proxy.</span></p></details>
-      <details><summary><span class="en">How do I report a bug?</span><span class="de">Wie melde ich einen Fehler?</span></summary><p><span class="en">Download the diagnostics (Settings, Devices &amp; services, JBL Bar, three dots) and attach them to a <a href="https://github.com/SH1FT-W/jbl-bar/issues">GitHub issue</a>. IP address, MAC address and serial number are left out.</span><span class="de">Diagnose herunterladen (Einstellungen, Geräte &amp; Dienste, JBL Bar, drei Punkte) und an ein <a href="https://github.com/SH1FT-W/jbl-bar/issues">GitHub-Issue</a> hängen. IP-, MAC-Adresse und Seriennummer sind nicht enthalten.</span></p></details>
+      <details><summary><span class="en">How do I report a bug?</span><span class="de">Wie melde ich einen Fehler?</span></summary><p><span class="en">Download the diagnostics (Settings, Devices &amp; services, JBL Bar, three dots) and attach them to a <a href="https://github.com/SH1FT-W/jbl-bar/issues">GitHub issue</a>. IP address, MAC address, serial number and callback URL are left out.</span><span class="de">Diagnose herunterladen (Einstellungen, Geräte &amp; Dienste, JBL Bar, drei Punkte) und an ein <a href="https://github.com/SH1FT-W/jbl-bar/issues">GitHub-Issue</a> hängen. IP-, MAC-Adresse, Seriennummer und Callback-URL sind nicht enthalten.</span></p></details>
     </div>
   </div>
 </section>
@@ -511,7 +516,7 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">JBL Bar</span>
+    <span class="brand"><img src="logo.png" alt="" width="28" height="28">JBL Bar</span>
     <nav>
       <a href="https://github.com/SH1FT-W/jbl-bar#readme">README</a>
       <a href="https://github.com/SH1FT-W/jbl-bar/blob/main/CHANGELOG.md">Changelog</a>
@@ -542,10 +547,11 @@ h1 em, h2 em { color: inherit; font-style: inherit; }
   // Versionszeile: manifest.json aus dem Repo, sonst das letzte GitHub-Release; der Text oben ist der Fallback.
   (function () {
     var el = document.getElementById('jbl-version');
-    function show(v) { if (v && el) el.textContent = 'Version ' + v; }
+    // Only stable versions: main can carry a beta (26.12.8b1) that the Marketplace does not offer by default.
+    function show(v) { if (/^\d+\.\d+\.\d+$/.test(v || '') && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/jbl-bar/main/custom_components/jbl_bar/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/jbl-bar/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })
