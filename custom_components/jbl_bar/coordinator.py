@@ -177,6 +177,7 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         self._standby = False
         self._sid: str | None = None
         self._misses = 0
+        self._settings_failed = False
         # Registry-ID der Bar – die Rear-Speaker hängen daran.
         self.device_id: str | None = None
         # IP-Adressen, von denen NOTIFYs der Bar angenommen werden (der Host kann auch ein Name sein).
@@ -246,7 +247,7 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 self._misses = 0
                 self._standby = True
                 if slow:
-                    await self._update_settings(state)
+                    await self._refresh_settings(state)
                 return state
             if self._standby:
                 # Gerade eingeschaltet: Einstellungen sofort lesen
@@ -257,6 +258,8 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 self._ask("getStreamingStatus"),
                 self._ask("getMediaSourceStatus"),
             )
+            if slow:
+                await self._refresh_settings(state)
         except JBLBarError as err:
             self._slow_due = self._slow_due or slow
             # Beim Wechsel in den Standby bricht die Bar gern eine Verbindung ab – ein Aussetzer zählt nicht,
@@ -288,10 +291,24 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
             state.media = await self.client.media_info()
         except JBLBarError as err:
             _LOGGER.debug("GetInfoEx: %s", err)
-
-        if slow:
-            await self._update_settings(state)
         return state
+
+    async def _refresh_settings(self, state: JBLBarState) -> None:
+        """Read the settings. The bar answered the state just before, so a dropout here keeps the last settings.
+
+        Not at the first read: entities are created from what the bar reports, so setup has to try again instead.
+        """
+        try:
+            await self._update_settings(state)
+        except JBLBarConnectionError as err:
+            if self.data is None:
+                raise
+            _LOGGER.debug("%s: settings not read, keeping the last ones: %s", self.client.host, err)
+            # Once more at the next poll, after that at the usual pace
+            self._slow_due = not self._settings_failed
+            self._settings_failed = True
+        else:
+            self._settings_failed = False
 
     async def _update_settings(self, state: JBLBarState) -> None:
         if not self.features and (answer := await self._ask("getFeatureSupport")):

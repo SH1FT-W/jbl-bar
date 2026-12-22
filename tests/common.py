@@ -63,6 +63,7 @@ class FakeBar:
     def __init__(self) -> None:
         self.reachable = True
         self.upnp_sessions: list[Any] = []  # own UPnP sessions of the integration (conftest)
+        self.dropping: set[str] = set()  # commands during which the bar drops the connection
         self.unknown: set[str] = {"getRearSpeakerVolume"}
         # Like the test bar: neither Broadcast nor Deep Sleep reported (getProdSetting is only asked when they are)
         self.features: dict[str, Any] = {"user_eq": {"support": "true"}, "smart_mode": {"support": "true"}}
@@ -164,11 +165,11 @@ class FakeBar:
         self.state["medium"] = {"BT": "BLUETOOTH"}.get(source, source)
 
     async def _httpapi(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
-        if not self.reachable:
+        fields = dict(part.split("=", 1) for part in data.split("&", 1))
+        if not self.reachable or fields["command"] in self.dropping:
             from aiohttp import ClientConnectionError
 
             return AiohttpClientMockResponse(method, url, exc=ClientConnectionError("offline"))
-        fields = dict(part.split("=", 1) for part in data.split("&", 1))
         name = fields["command"]
         payload = json.loads(unquote_plus(fields["payload"])) if "payload" in fields else None
         self._tick()

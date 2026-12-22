@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixed: one dropped connection no longer makes everything unavailable.** When the bar answered its state but
+  dropped a settings request (EQ, sleep timer, rear speakers and so on), all entities became unavailable until the
+  next poll and the log showed an unexpected error. The last settings now stay and are read again.
+
 ## 26.12.7 – 20.12.2026
 
 - **Changed: the rear speakers are named in your language.** Their devices were always called "Rear Speaker Left"

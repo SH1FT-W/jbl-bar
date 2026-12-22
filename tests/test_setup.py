@@ -10,6 +10,7 @@ from homeassistant.const import CONF_HOST, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.helpers.translation import async_get_translations
+import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
@@ -307,3 +308,34 @@ async def test_play_medium_shows_streams(hass: HomeAssistant, bar: FakeBar, setu
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert hass.states.get("sensor.jbl_bar_1000_play_medium").state == "unknown"
+
+
+async def test_dropout_while_reading_settings(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """The bar answers its state but drops one settings request: values stay, nothing becomes unavailable."""
+    coordinator = setup.runtime_data
+    bar.dropping = {"getEQList"}
+    bar.state["vol"] = 51
+    for _poll in range(3):
+        coordinator._slow_due = True
+        await coordinator.async_refresh()
+        assert coordinator.last_update_success
+    assert hass.states.get("number.jbl_bar_1000_volume").state == "51"
+    assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "JBL SIGNATURE"
+    assert not coordinator._slow_due  # retried once, then at the usual pace
+    bar.dropping = set()
+    bar.state["night"] = "on"
+    coordinator._slow_due = True
+    await coordinator.async_refresh()
+    assert hass.states.get("switch.jbl_bar_1000_nightmode").state == "on"
+
+
+@pytest.mark.parametrize("power", ["0", "1"])
+async def test_dropout_while_reading_settings_at_setup(hass: HomeAssistant, bar: FakeBar, power: str) -> None:
+    """At setup the settings decide which entities exist: try again instead of leaving out the EQ."""
+    bar.dropping = {"getEQList"}
+    bar.state["power"] = power
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=MAC, data={CONF_HOST: HOST}, title="JBL BAR 1000")
+    entry.add_to_hass(hass)
+    assert not await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+    assert entry.reason and "does not answer" in entry.reason
