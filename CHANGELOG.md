@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fixed: a scene sets all EQ bands.** A scene, or one action with several EQ bands as target, kept only the last
+  band: every band was sent on its own together with the old values of the others. Bands set at the same moment now go
+  to the bar in one command.
+
 ## 26.12.8 – 22.12.2026
 
 - **Changed: a source the bar does not have is an error.** `media_player.select_source` with a wrong name was sent to

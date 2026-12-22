@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import copy
 import json
 import re
@@ -62,6 +63,7 @@ class FakeBar:
 
     def __init__(self) -> None:
         self.reachable = True
+        self.answer_delay = 0.0  # seconds until an answer; other commands arrive meanwhile
         self.upnp_sessions: list[Any] = []  # own UPnP sessions of the integration (conftest)
         self.dropping: set[str] = set()  # commands during which the bar drops the connection
         self.unknown: set[str] = {"getRearSpeakerVolume"}
@@ -165,6 +167,8 @@ class FakeBar:
         self.state["medium"] = {"BT": "BLUETOOTH"}.get(source, source)
 
     async def _httpapi(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        if self.answer_delay:
+            await asyncio.sleep(self.answer_delay)
         fields = dict(part.split("=", 1) for part in data.split("&", 1))
         if not self.reachable or fields["command"] in self.dropping:
             from aiohttp import ClientConnectionError

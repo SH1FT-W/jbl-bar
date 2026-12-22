@@ -41,6 +41,7 @@ Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Cod
 | `ConfigEntry.async_create_background_task` für die Rückkehr nach einer Ansage (HA bricht den Task beim Entladen ab, das `finally` gibt die Sperre frei). Folge: Neustart, Neuladen oder Entladen während einer Ansage lässt die Bar auf der Ansage stehen (keine Rückkehr, nichts gespeichert) | `coordinator.py` `async_announce` | teilweise: `test_announce.py` (Rückkehr läuft); Abbruch beim Entladen **ungetestet** |
 | `ServiceValidationError(translation_domain=…, translation_key=…)` zeigt die Meldung aus `exceptions.<key>.message` der Übersetzungen (EQ und Sleep-Timer im Standby) | `entity.py` `_require_on` | `test_control.py::test_settings_ignored_in_standby` (prüft Klasse und Schlüssel, die übersetzte Anzeige **ungetestet**) |
 | `manifest.json` `dependencies: ["http"]`: `hass.http` ist beim Einrichten gesetzt | `__init__.py` `async_setup` | indirekt über alle Tests mit `setup` |
+| Eine Szene und eine Aktion mit mehreren Entitäten als Ziel rufen die Entitäten gleichzeitig auf (`PARALLEL_UPDATES = 0`), nicht nacheinander. Regler, die nur gemeinsam gesendet werden können, werden darum zu einem Befehl gesammelt (`asyncio.sleep(0)`). | `coordinator.py` `async_set_eq_band` | `tests/test_control.py` `test_scene_sets_all_eq_bands` |
 
 ## Fremde Integrationen
 

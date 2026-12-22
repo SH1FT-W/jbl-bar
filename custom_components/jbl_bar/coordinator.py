@@ -110,6 +110,16 @@ class JBLBarState:
 
 
 @dataclass(slots=True)
+class EqBatch:
+    """EQ bands set at the same moment (a scene, several entities as target): one common command."""
+
+    gains: dict[int, float] = field(default_factory=dict)
+    waiting: int = 0
+    sent: bool = False
+    error: JBLBarError | None = None
+
+
+@dataclass(slots=True)
 class AnnounceRestore:
     """What an announcement changed and has to put back afterwards."""
 
@@ -193,6 +203,8 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         self._playback_lock = asyncio.Lock()
         # Last EQ sent (monotonic deadline, active ID, gains): reads that still show an older EQ are skipped until then
         self._eq_sent: tuple[float, str, list[float]] | None = None
+        self._eq_batch: EqBatch | None = None  # bands waiting to be sent
+        self._eq_lock = asyncio.Lock()
 
     @property
     def unique_id(self) -> str:
@@ -497,7 +509,41 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         await self._write(action, self._set(eq_active_id=eq_id))
 
     async def async_set_eq_band(self, index: int, gain: float) -> None:
-        """Ein Band ändern: übernimmt die Bänder des aktiven Presets ins eigene Preset und setzt es aktiv."""
+        """One band. The bar only takes all bands at once, so bands set at the same moment share a command.
+
+        Each on its own would send the others' old values, and only the last band of a scene would arrive.
+        """
+        if (batch := self._eq_batch) is None:
+            batch = self._eq_batch = EqBatch()
+        batch.gains[index] = gain
+        batch.waiting += 1
+        try:
+            await asyncio.sleep(0)  # let the other bands of the same scene join
+            async with self._eq_lock:
+                await self._send_eq_batch(batch)
+        finally:
+            batch.waiting -= 1
+            if not batch.waiting and self._eq_batch is batch:
+                self._eq_batch = None  # cancelled before sending: nothing may be left for a later band
+
+    async def _send_eq_batch(self, batch: EqBatch) -> None:
+        """Send the common command once; every band of the batch gets its result."""
+        if batch.sent:
+            if batch.error is not None:
+                raise batch.error
+            return
+        if self._eq_batch is batch:
+            self._eq_batch = None
+        try:
+            await self._set_eq_bands(batch.gains)
+        except JBLBarError as err:
+            batch.error = err
+            batch.sent = True
+            raise
+        batch.sent = True  # not when cancelled: then the next band of the batch sends it
+
+    async def _set_eq_bands(self, changes: dict[int, float]) -> None:
+        """Copy the bands of the active preset into the custom one, change some of them and activate it."""
         if self.data is None:
             return
         source = self.data.eq_presets.get(self.data.eq_active_id or "")
@@ -506,9 +552,10 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         if base is None:
             raise JBLBarError("the bar reported no EQ data")
         gains = base.gains
-        if not 0 <= index < len(gains):
-            raise JBLBarError(f"the bar's EQ has {len(gains)} bands, no band {index + 1}")
-        gains[index] = gain
+        for index, gain in changes.items():
+            if not 0 <= index < len(gains):
+                raise JBLBarError(f"the bar's EQ has {len(gains)} bands, no band {index + 1}")
+            gains[index] = gain
         frequencies = list((custom or base).payload.get("fs") or [125, 250, 500, 1000, 2000, 4000, 8000])
         eq_payload = {"fs": [float(f) for f in frequencies], "gain": gains}
         payload = {"active_eq_id": EQ_CUSTOM_ID, "band": len(gains), "eq_payload": eq_payload}

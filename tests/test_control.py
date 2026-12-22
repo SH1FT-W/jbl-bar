@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import asyncio
 from unittest.mock import patch
 
 from homeassistant.const import CONF_HOST
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
+from homeassistant.setup import async_setup_component
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -141,6 +143,34 @@ async def test_eq(hass: HomeAssistant, bar: FakeBar, setup) -> None:
     assert sent["eq_payload"]["fs"] == [125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0]
     assert hass.states.get("select.jbl_bar_1000_eq_preset").state == "CUSTOMIZE"
     assert hass.states.get("number.jbl_bar_1000_125hz").state == "-7.5"
+
+
+EQ_HZ = (125, 250, 500, 1000, 2000, 4000, 8000)
+
+
+async def test_scene_sets_all_eq_bands(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """A scene sets all bands at the same moment: every band arrives, in one command."""
+    assert await async_setup_component(hass, "homeassistant", {}) and await async_setup_component(hass, "scene", {})
+    bar.answer_delay = 0.01
+    goal = [1, 2, 3, 4, 5, 6, 7]
+    states = {f"number.jbl_bar_1000_{hz}hz": {"state": str(gain)} for hz, gain in zip(EQ_HZ, goal, strict=True)}
+    await hass.services.async_call("scene", "apply", {"entities": states}, blocking=True)
+    await hass.async_block_till_done()
+    sent = bar.commands("setActiveEQ")
+    assert sent[-1]["eq_payload"]["gain"] == goal
+    assert len(sent) == 1
+    assert [hass.states.get(entity).state for entity in states] == [f"{gain:.1f}" for gain in goal]
+
+
+async def test_scene_eq_bands_report_a_failure(hass: HomeAssistant, bar: FakeBar, setup) -> None:
+    """Every band of a failed common command reports the error, and the next command works."""
+    bar.dropping = {"setActiveEQ"}
+    calls = (call(hass, "number", "set_value", f"number.jbl_bar_1000_{hz}hz", value=3) for hz in EQ_HZ[:3])
+    results = await asyncio.gather(*calls, return_exceptions=True)
+    assert [type(result) for result in results] == [HomeAssistantError] * 3
+    bar.dropping = set()
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_250hz", value=3)
+    assert bar.commands("setActiveEQ")[-1]["eq_payload"]["gain"] == [0, 3, 0, 0, 0, 0, 0]
 
 
 async def test_eq_change_survives_a_stale_read(hass: HomeAssistant, bar: FakeBar, setup) -> None:
