@@ -77,12 +77,16 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
                 if not device.get("wlan0_mac"):
                     errors["base"] = "not_jbl"
                 else:
-                    await self.async_set_unique_id(format_mac(device["wlan0_mac"]))
+                    # Also while the discovered bar waits to be confirmed; Home Assistant ends that dialog then
+                    await self.async_set_unique_id(format_mac(device["wlan0_mac"]), raise_on_progress=False)
                     self._abort_if_unique_id_configured(updates={CONF_HOST: host}, reload_on_update=False)
                     return self.async_create_entry(title=device.get("name") or "JBL Bar", data={CONF_HOST: host})
         return self.async_show_form(
             step_id="user",
-            data_schema=vol.Schema({vol.Required(CONF_HOST, default=self._host or ""): str}),
+            # After an error the address stays, so a typo can be corrected
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_HOST, default=self._host or ""): str}), user_input
+            ),
             errors=errors,
         )
 
@@ -134,19 +138,23 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
                 if not device.get("wlan0_mac"):
                     # Like the user step: no MAC means no JBL bar, not a different bar
                     errors["base"] = "not_jbl"
-                    return self._show_reconfigure_form(entry, errors)
+                    return self._show_reconfigure_form(entry, errors, user_input)
                 await self.async_set_unique_id(format_mac(device["wlan0_mac"]))
                 self._abort_if_unique_id_mismatch(reason="wrong_device")
                 if entry.state is not ConfigEntryState.LOADED:
                     # Waiting for a retry (old address unreachable): no update listener yet, so reload from here
                     return self.async_update_reload_and_abort(entry, data_updates={CONF_HOST: host})
                 return self.async_update_and_abort(entry, data_updates={CONF_HOST: host})
-        return self._show_reconfigure_form(entry, errors)
+        return self._show_reconfigure_form(entry, errors, user_input)
 
-    def _show_reconfigure_form(self, entry: ConfigEntry, errors: dict[str, str]) -> ConfigFlowResult:
+    def _show_reconfigure_form(
+        self, entry: ConfigEntry, errors: dict[str, str], user_input: dict[str, Any] | None
+    ) -> ConfigFlowResult:
         return self.async_show_form(
             step_id="reconfigure",
-            data_schema=vol.Schema({vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}),
+            data_schema=self.add_suggested_values_to_schema(
+                vol.Schema({vol.Required(CONF_HOST, default=entry.data[CONF_HOST]): str}), user_input
+            ),
             errors=errors,
         )
 

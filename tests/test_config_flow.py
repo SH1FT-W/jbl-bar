@@ -215,3 +215,39 @@ async def test_reconfigure_starts_an_entry_waiting_for_the_bar(
     assert entry.data[CONF_HOST] == NEW_HOST
     assert entry.state is config_entries.ConfigEntryState.LOADED
     assert not _update_listener_reports(report_usage)
+
+
+def suggested(result) -> dict:
+    """What the form shows after an error (suggested values win over defaults in the frontend)."""
+    return {
+        str(key): key.description["suggested_value"]
+        for key in result["data_schema"].schema
+        if key.description and "suggested_value" in key.description
+    }
+
+
+async def test_errors_keep_the_address(
+    hass: HomeAssistant, bar: FakeBar, setup, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """After an error the typed address stays in the form, so a typo can be corrected."""
+    bar.install(aioclient_mock, NEW_HOST)
+    bar.reachable = False
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST})
+    assert result["errors"] == {"base": "cannot_connect"}
+    assert suggested(result) == {CONF_HOST: NEW_HOST}
+    result = await setup.start_reconfigure_flow(hass)
+    assert suggested(result) == {}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: NEW_HOST})
+    assert suggested(result) == {CONF_HOST: NEW_HOST}
+
+
+async def test_add_by_hand_while_discovered(hass: HomeAssistant, bar: FakeBar) -> None:
+    """A discovered bar that is not confirmed yet does not block adding it by its address."""
+    await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_ZEROCONF}, data=zeroconf()
+    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_HOST: HOST})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert not hass.config_entries.flow.async_progress()
