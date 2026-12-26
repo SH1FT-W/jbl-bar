@@ -1,4 +1,4 @@
-"""Zahlen: Lautstärke, 7-Band-EQ, Audio-Sync."""
+"""Zahlen: Lautstärke, maximale Lautstärke des Mediaplayers, 7-Band-EQ, Audio-Sync."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import AUDIO_SYNC_MAX, EQ_BANDS, VOLUME_STEP_POINTS
+from .const import AUDIO_SYNC_MAX, CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME, EQ_BANDS, VOLUME_STEP_POINTS
 from .coordinator import JBLBarConfigEntry, JBLBarCoordinator
 from .entity import JBLBarEntity
 
@@ -18,7 +18,7 @@ async def async_setup_entry(
     hass: HomeAssistant, entry: JBLBarConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ) -> None:
     coordinator = entry.runtime_data
-    entities: list[NumberEntity] = [JBLBarVolume(coordinator)]
+    entities: list[NumberEntity] = [JBLBarVolume(coordinator), JBLBarMaxVolume(coordinator)]
     if coordinator.supports("getEQList") and coordinator.data.eq_presets:
         entities += [JBLBarEqBand(coordinator, index, hz) for index, hz in enumerate(EQ_BANDS)]
     if coordinator.supports("getAudioSync"):
@@ -44,6 +44,36 @@ class JBLBarVolume(JBLBarEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self._run(self.coordinator.async_set_volume(round(value)))
+
+
+class JBLBarMaxVolume(JBLBarEntity, NumberEntity):
+    """Bar volume at 100 % of the media player slider, on the device page.
+
+    The same option as in the options flow (`entry.options`): setting it updates the entry, and the update listener
+    redraws the entities without a reload. A setting of Home Assistant, so it stays available while the bar is not.
+    """
+
+    _attr_native_min_value = 1
+    _attr_native_max_value = 100
+    _attr_native_step = 1
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_mode = NumberMode.SLIDER
+    _attr_entity_category = EntityCategory.CONFIG
+
+    def __init__(self, coordinator: JBLBarCoordinator) -> None:
+        super().__init__(coordinator, "max_volume", "number")
+
+    @property
+    def available(self) -> bool:
+        return True
+
+    @property
+    def native_value(self) -> float:
+        return int(self.coordinator.config_entry.options.get(CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME))
+
+    async def async_set_native_value(self, value: float) -> None:
+        entry = self.coordinator.config_entry
+        self.hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_MAX_VOLUME: round(value)})
 
 
 class JBLBarEqBand(JBLBarEntity, NumberEntity):

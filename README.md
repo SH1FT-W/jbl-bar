@@ -86,6 +86,7 @@ IDs for a bar named "JBL Bar 1000", the same as in `jbl_integration`. Names are 
 | `switch.jbl_bar_1000_power` | On or standby |
 | `switch.jbl_bar_1000_nightmode`, `_smart_mode`, `_pure_voice`, `_feedback_tone` | Sound switches |
 | `number.jbl_bar_1000_volume` | 0 to 100 % in 3 % steps, like on the bar |
+| `number.jbl_bar_1000_max_volume` | Maximum volume of the media player slider, 1 to 100 % (see Good to know). Under Configuration on the device page. |
 | `number.jbl_bar_1000_125hz` … `_8000hz` | EQ bands from −12 to +12 dB, like in the JBL One app. Changing one creates your own preset. |
 | `number.jbl_bar_1000_audio_sync` | 0 to 250 ms |
 | `select.jbl_bar_1000_source` | Input: TV, HDMI or Bluetooth, the same as the media player's source |
@@ -150,7 +151,7 @@ data:
 - **Source HDMI** wakes the bar even when nothing is connected to the HDMI input.
 - **HDMI 1 to 3** only switch to an input with an active device. If nothing is connected there or the device is off, the bar stays on the current input. Next HDMI input skips such inputs as well.
 - **Night listening** (`switch.jbl_bar_1000_nightmode`) mutes the bar and subwoofer so only the detached rears play. The bar turns it off by itself when it is switched off, after 10 minutes without audio input, or when Broadcast is turned on. For a schedule, also switch it on whenever the bar turns on during that time.
-- **Maximum volume** (under **three dots > Configure**, default 100) rescales the media player's volume slider: with 40, the slider's 100 % is volume 40 of the bar, so the whole slider covers the range you actually use. One step up or down still moves the bar by 3, as one press on the remote. The `number.…_volume` entity and the announcement volume stay in the bar's own scale. A louder volume set in the app or by remote stays as it is; the slider then shows 100 % and the attribute `device_volume` the bar's real volume.
+- **Maximum volume** (under **Configuration** on the bar's device page or **three dots > Configure**, default 100) rescales the media player's volume slider: with 40, the slider's 100 % is volume 40 of the bar, so the whole slider covers the range you actually use. One step up or down still moves the bar by 3, as one press on the remote. The `number.…_volume` entity and the announcement volume stay in the bar's own scale. A louder volume set in the app or by remote stays as it is; the slider then shows 100 % and the attribute `device_volume` the bar's real volume.
 - **Changes from the remote** show up within 10 seconds. Only the audio format arrives instantly.
 - **The audio format comes only when it changes.** After a restart of Home Assistant the sensor keeps the last format while the bar is on, until the bar reports a new one. If the bar was in standby, it stays unknown until something plays.
 - **Announcements** interrupt everything, including the TV sound. Changes made during one are overwritten by the restore, and a restart or reload during one restores nothing.
