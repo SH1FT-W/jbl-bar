@@ -31,9 +31,10 @@
       "init": {
         "title": "Optionen",
         "description": "Ansagen (zum Beispiel mit tts.speak) unterbrechen, was die Bar gerade spielt. Danach kommen Quelle (TV, HDMI oder Bluetooth), Lautstärke, Stummschaltung und Standby zurück; andere Streams laufen nicht weiter.\n\nDie Callback-URL ist die Adresse, unter der die Bar Home Assistant erreicht, um das Audioformat zu melden. Leer lassen, außer Home Assistant spricht nur HTTPS: dann die Adresse von etwas eintragen, das die Bar per http erreicht und das an Home Assistant weiterleitet, zum Beispiel {example}.",
-        "data": { "announce_volume": "Lautstärke für Ansagen", "callback_url": "Callback-URL" },
+        "data": { "announce_volume": "Lautstärke für Ansagen", "max_volume": "Maximale Lautstärke", "callback_url": "Callback-URL" },
         "data_description": {
-          "announce_volume": "Lautstärke für Ansagen. 0 behält die aktuelle Lautstärke.",
+          "announce_volume": "Lautstärke für Ansagen, in der Skala der Soundbar (nicht durch die maximale Lautstärke begrenzt). 0 behält die aktuelle Lautstärke.",
+          "max_volume": "Lautstärke der Soundbar, wenn der Regler des Mediaplayers auf 100 % steht. Der Regler reicht dann von 0 bis zu diesem Wert, und ein Schritt lauter oder leiser ändert die Bar so viel wie vorher. 100 behält den vollen Bereich. Die Lautstärke-Zahl bleibt in der Skala der Soundbar.",
           "callback_url": "Optional. Eine IP-Adresse ist sicherer als ein Hostname, weil die Bar Namen eventuell nicht auflöst. Ein geänderter Wert lädt die Integration neu."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Tiefschlaf" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Audioformat" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Audioformat" }, "device_volume": { "name": "Lautstärke der Bar" } } }
     }
   },
   "device": {

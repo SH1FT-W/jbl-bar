@@ -23,7 +23,7 @@ from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 import voluptuous as vol
 
 from .api import JBLBarClient, JBLBarConnectionError, JBLBarError, create_ssl_context
-from .const import CONF_ANNOUNCE_VOLUME, CONF_CALLBACK_URL, DOMAIN
+from .const import CONF_ANNOUNCE_VOLUME, CONF_CALLBACK_URL, CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME, DOMAIN
 
 CALLBACK_URL_EXAMPLE = "http://192.0.2.20:8080"
 
@@ -160,8 +160,9 @@ class JBLBarConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class JBLBarOptionsFlow(OptionsFlow):
-    """Options: volume for announcements (0 = keep the current volume, read at every announcement, no reload) and the
-    callback URL for the audio format events (the subscription carries it: a changed URL reloads the entry)."""
+    """Options: volume for announcements (0 = keep the current volume, read at every announcement, no reload), the
+    maximum volume of the media player slider (read live, no reload) and the callback URL for the audio format events
+    (the subscription carries it: a changed URL reloads the entry)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors: dict[str, str] = {}
@@ -170,7 +171,10 @@ class JBLBarOptionsFlow(OptionsFlow):
             if callback_url and not _valid_callback_url(callback_url):
                 errors[CONF_CALLBACK_URL] = "invalid_url"
             else:
-                options: dict[str, Any] = {CONF_ANNOUNCE_VOLUME: int(user_input[CONF_ANNOUNCE_VOLUME])}
+                options: dict[str, Any] = {
+                    CONF_ANNOUNCE_VOLUME: int(user_input[CONF_ANNOUNCE_VOLUME]),
+                    CONF_MAX_VOLUME: int(user_input[CONF_MAX_VOLUME]),
+                }
                 if callback_url:
                     options[CONF_CALLBACK_URL] = callback_url
                 return self.async_create_entry(data=options)
@@ -180,6 +184,11 @@ class JBLBarOptionsFlow(OptionsFlow):
                 vol.Required(CONF_ANNOUNCE_VOLUME, default=values.get(CONF_ANNOUNCE_VOLUME, 0)): NumberSelector(
                     NumberSelectorConfig(
                         min=0, max=100, step=1, unit_of_measurement="%", mode=NumberSelectorMode.SLIDER
+                    )
+                ),
+                vol.Required(CONF_MAX_VOLUME, default=values.get(CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME)): NumberSelector(
+                    NumberSelectorConfig(
+                        min=1, max=100, step=1, unit_of_measurement="%", mode=NumberSelectorMode.SLIDER
                     )
                 ),
                 vol.Optional(

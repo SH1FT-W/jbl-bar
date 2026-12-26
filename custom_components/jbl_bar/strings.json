@@ -31,9 +31,10 @@
       "init": {
         "title": "Options",
         "description": "Announcements (for example with tts.speak) interrupt what the bar is playing. Afterwards the source (TV, HDMI or Bluetooth), volume, mute and standby come back; other streams are not resumed.\n\nThe callback URL is the address under which the bar reaches Home Assistant to report the audio format. Leave it empty unless Home Assistant only serves HTTPS: then enter the address of something the bar reaches over plain http that forwards to Home Assistant, for example {example}.",
-        "data": { "announce_volume": "Announcement volume", "callback_url": "Callback URL" },
+        "data": { "announce_volume": "Announcement volume", "max_volume": "Maximum volume", "callback_url": "Callback URL" },
         "data_description": {
-          "announce_volume": "Volume for announcements. 0 keeps the current volume.",
+          "announce_volume": "Volume for announcements, in the soundbar's own scale (not limited by the maximum volume). 0 keeps the current volume.",
+          "max_volume": "Volume of the soundbar when the media player slider is at 100 %. The slider then spans 0 to this value, and one step up or down still moves the bar as much as before. 100 keeps the full range. The volume number entity stays in the soundbar's own scale.",
           "callback_url": "Optional. An IP address is safer than a host name, because the bar may not resolve names. Saving a changed value reloads the integration."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Deep sleep" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Audio format" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Audio format" }, "device_volume": { "name": "Device volume" } } }
     }
   },
   "device": {

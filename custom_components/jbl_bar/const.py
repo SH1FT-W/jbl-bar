@@ -45,6 +45,12 @@ AUDIO_SYNC_MAX: Final = 250
 
 # Announcements (media_player.play_media with announce): option for an own volume, 0 = keep the current volume.
 CONF_ANNOUNCE_VOLUME: Final = "announce_volume"
+# Option: device volume the media player slider reaches at 100 % (the slider spans 0 to this value). The volume number
+# entity and the announcement volume stay in device percent.
+CONF_MAX_VOLUME: Final = "max_volume"
+DEFAULT_MAX_VOLUME: Final = 100
+# Device volume points per volume up/down step, whatever the maximum volume
+VOLUME_STEP_POINTS: Final = 3
 # Optional base URL under which the bar reaches Home Assistant (callback of the audio format events), e.g. the
 # plain-http address of a reverse proxy when Home Assistant itself only serves HTTPS. Empty/absent = automatic.
 CONF_CALLBACK_URL: Final = "callback_url"

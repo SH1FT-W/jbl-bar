@@ -31,9 +31,10 @@
       "init": {
         "title": "Opciones",
         "description": "Los avisos (por ejemplo con tts.speak) interrumpen lo que está reproduciendo la barra. Después vuelven la fuente (TV, HDMI o Bluetooth), el volumen, el silencio y el modo de espera; otras transmisiones no se reanudan.\n\nLa URL de retorno es la dirección con la que la barra llega a Home Assistant para informar del formato de audio. Déjala vacía, salvo que Home Assistant solo funcione con HTTPS: en ese caso, introduce la dirección de algo que la barra alcance por http simple y que reenvíe a Home Assistant, por ejemplo {example}.",
-        "data": { "announce_volume": "Volumen de los avisos", "callback_url": "URL de retorno" },
+        "data": { "announce_volume": "Volumen de los avisos", "max_volume": "Volumen máximo", "callback_url": "URL de retorno" },
         "data_description": {
-          "announce_volume": "Volumen de los avisos. 0 mantiene el volumen actual.",
+          "announce_volume": "Volumen de los avisos, en la escala de la barra (no limitado por el volumen máximo). 0 mantiene el volumen actual.",
+          "max_volume": "Volumen de la barra de sonido cuando el control deslizante del reproductor está al 100 %. El control va entonces de 0 a este valor, y un paso arriba o abajo cambia la barra lo mismo que antes. 100 mantiene el rango completo. La entidad numérica del volumen sigue en la escala de la barra.",
           "callback_url": "Opcional. Una dirección IP es más segura que un nombre de host, porque puede que la barra no resuelva nombres. Guardar un valor cambiado recarga la integración."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Suspensión profunda" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Formato de audio" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Formato de audio" }, "device_volume": { "name": "Volumen de la barra" } } }
     }
   },
   "device": {

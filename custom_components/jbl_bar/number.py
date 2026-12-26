@@ -7,7 +7,7 @@ from homeassistant.const import PERCENTAGE, EntityCategory, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import AUDIO_SYNC_MAX, EQ_BANDS
+from .const import AUDIO_SYNC_MAX, EQ_BANDS, VOLUME_STEP_POINTS
 from .coordinator import JBLBarConfigEntry, JBLBarCoordinator
 from .entity import JBLBarEntity
 
@@ -31,7 +31,7 @@ class JBLBarVolume(JBLBarEntity, NumberEntity):
 
     _attr_native_min_value = 0
     _attr_native_max_value = 100
-    _attr_native_step = 3
+    _attr_native_step = VOLUME_STEP_POINTS
     _attr_native_unit_of_measurement = PERCENTAGE
     _attr_mode = NumberMode.SLIDER
 

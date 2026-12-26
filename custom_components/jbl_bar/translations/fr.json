@@ -31,9 +31,10 @@
       "init": {
         "title": "Options",
         "description": "Les annonces (par exemple avec tts.speak) interrompent ce que la barre est en train de lire. Ensuite, la source (TV, HDMI ou Bluetooth), le volume, la sourdine et la veille sont rétablis ; les autres flux ne reprennent pas.\n\nL'URL de rappel est l'adresse à laquelle la barre joint Home Assistant pour signaler le format audio. Laissez-la vide, sauf si Home Assistant n'est accessible qu'en HTTPS : saisissez alors l'adresse d'un service que la barre peut joindre en http simple et qui redirige vers Home Assistant, par exemple {example}.",
-        "data": { "announce_volume": "Volume des annonces", "callback_url": "URL de rappel" },
+        "data": { "announce_volume": "Volume des annonces", "max_volume": "Volume maximal", "callback_url": "URL de rappel" },
         "data_description": {
-          "announce_volume": "Volume des annonces. 0 conserve le volume actuel.",
+          "announce_volume": "Volume des annonces, sur l'échelle de la barre (non limité par le volume maximal). 0 conserve le volume actuel.",
+          "max_volume": "Volume de la barre de son lorsque le curseur du lecteur multimédia est à 100 %. Le curseur va alors de 0 à cette valeur, et un pas plus fort ou moins fort change la barre autant qu'avant. 100 conserve toute la plage. L'entité numérique du volume reste sur l'échelle de la barre.",
           "callback_url": "Facultatif. Une adresse IP est plus sûre qu'un nom d'hôte, car la barre ne sait peut-être pas résoudre les noms. Enregistrer une valeur modifiée recharge l'intégration."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Veille profonde" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Format audio" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Format audio" }, "device_volume": { "name": "Volume de la barre" } } }
     }
   },
   "device": {

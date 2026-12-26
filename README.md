@@ -51,7 +51,7 @@ For the audio format and for announcements the bar has to reach Home Assistant: 
 
 1. **Install it.** Search for **JBL Bar** under **Settings > Marketplace** (called HACS before Home Assistant 2026.11), download it and restart Home Assistant.
 2. **Add the bar.** It usually shows up under **Settings > Devices & services > Discovered**. If not, choose **Add integration > JBL Bar** and enter its IP address.
-3. **Pick an announcement volume** if you like, under **three dots > Configure**. 0 (the default) keeps the current volume. The same dialog holds the callback URL, which you only need when Home Assistant serves nothing but HTTPS.
+3. **Pick an announcement volume and a maximum volume** if you like, under **three dots > Configure**. An announcement volume of 0 (the default) keeps the current volume. The same dialog holds the callback URL, which you only need when Home Assistant serves nothing but HTTPS.
 
 If the bar gets a new IP address later, use **three dots > Reconfigure**.
 
@@ -150,6 +150,7 @@ data:
 - **Source HDMI** wakes the bar even when nothing is connected to the HDMI input.
 - **HDMI 1 to 3** only switch to an input with an active device. If nothing is connected there or the device is off, the bar stays on the current input. Next HDMI input skips such inputs as well.
 - **Night listening** (`switch.jbl_bar_1000_nightmode`) mutes the bar and subwoofer so only the detached rears play. The bar turns it off by itself when it is switched off, after 10 minutes without audio input, or when Broadcast is turned on. For a schedule, also switch it on whenever the bar turns on during that time.
+- **Maximum volume** (under **three dots > Configure**, default 100) rescales the media player's volume slider: with 40, the slider's 100 % is volume 40 of the bar, so the whole slider covers the range you actually use. One step up or down still moves the bar by 3, as one press on the remote. The `number.…_volume` entity and the announcement volume stay in the bar's own scale. A louder volume set in the app or by remote stays as it is; the slider then shows 100 % and the attribute `device_volume` the bar's real volume.
 - **Changes from the remote** show up within 10 seconds. Only the audio format arrives instantly.
 - **The audio format comes only when it changes.** After a restart of Home Assistant the sensor keeps the last format while the bar is on, until the bar reports a new one. If the bar was in standby, it stays unknown until something plays.
 - **Announcements** interrupt everything, including the TV sound. Changes made during one are overwritten by the restore, and a restart or reload during one restores nothing.
