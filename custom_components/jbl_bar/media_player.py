@@ -22,7 +22,15 @@ from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import slugify
 
-from .const import CONF_ANNOUNCE_VOLUME, DOMAIN, HDMI_INPUTS, SOURCES
+from .const import (
+    CONF_ANNOUNCE_VOLUME,
+    CONF_MAX_VOLUME,
+    DEFAULT_MAX_VOLUME,
+    DOMAIN,
+    HDMI_INPUTS,
+    SOURCES,
+    VOLUME_STEP_POINTS,
+)
 from .coordinator import JBLBarConfigEntry, JBLBarCoordinator
 from .entity import JBLBarEntity
 
@@ -40,7 +48,6 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
 
     _attr_name = None
     _attr_device_class = MediaPlayerDeviceClass.SPEAKER
-    _attr_volume_step = 0.03
     _attr_supported_features = (
         MediaPlayerEntityFeature.TURN_ON
         | MediaPlayerEntityFeature.TURN_OFF
@@ -76,9 +83,21 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
         return MediaPlayerState.IDLE if data.power else None
 
     @property
+    def _max_volume(self) -> int:
+        """Device volume at 100 % of the slider (option, read live); kept within 1 to 100, so it never divides by 0."""
+        value = int(self.coordinator.config_entry.options.get(CONF_MAX_VOLUME, DEFAULT_MAX_VOLUME))
+        return max(1, min(100, value))
+
+    @property
     def volume_level(self) -> float | None:
+        """The slider spans 0 to the maximum volume; above it (set in the app or by remote) it stays at 100 %."""
         volume = self.coordinator.data.volume
-        return None if volume is None else volume / 100
+        return None if volume is None else min(1.0, volume / self._max_volume)
+
+    @property
+    def volume_step(self) -> float:
+        """One step up or down moves the bar by the same points as before, whatever the maximum volume."""
+        return VOLUME_STEP_POINTS / self._max_volume
 
     @property
     def is_volume_muted(self) -> bool | None:
@@ -110,8 +129,11 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
         return self.coordinator.data.media.duration
 
     @property
-    def extra_state_attributes(self) -> dict[str, str | None]:
-        return {"audio_format": self.coordinator.data.current_audio_format}
+    def extra_state_attributes(self) -> dict[str, str | int | None]:
+        return {
+            "audio_format": self.coordinator.data.current_audio_format,
+            "device_volume": self.coordinator.data.volume,
+        }
 
     async def async_turn_on(self) -> None:
         await self._run(self.coordinator.async_set_power(True))
@@ -120,7 +142,7 @@ class JBLBarMediaPlayer(JBLBarEntity, MediaPlayerEntity):
         await self._run(self.coordinator.async_set_power(False))
 
     async def async_set_volume_level(self, volume: float) -> None:
-        await self._run(self.coordinator.async_set_volume(round(volume * 100)))
+        await self._run(self.coordinator.async_set_volume(round(volume * self._max_volume)))
 
     async def async_mute_volume(self, mute: bool) -> None:
         await self._run(self.coordinator.async_set_mute(mute))

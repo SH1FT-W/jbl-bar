@@ -31,9 +31,10 @@
       "init": {
         "title": "Opzioni",
         "description": "Gli annunci (ad esempio con tts.speak) interrompono ciò che la soundbar sta riproducendo. Dopo tornano la sorgente (TV, HDMI o Bluetooth), il volume, il silenziamento e lo standby; gli altri stream non riprendono.\n\nL'URL di callback è l'indirizzo con cui la soundbar raggiunge Home Assistant per comunicare il formato audio. Lascialo vuoto, a meno che Home Assistant usi solo HTTPS: in quel caso inserisci l'indirizzo di qualcosa che la soundbar raggiunge in semplice http e che inoltra a Home Assistant, ad esempio {example}.",
-        "data": { "announce_volume": "Volume degli annunci", "callback_url": "URL di callback" },
+        "data": { "announce_volume": "Volume degli annunci", "max_volume": "Volume massimo", "callback_url": "URL di callback" },
         "data_description": {
-          "announce_volume": "Volume degli annunci. 0 mantiene il volume attuale.",
+          "announce_volume": "Volume degli annunci, nella scala della soundbar (non limitato dal volume massimo). 0 mantiene il volume attuale.",
+          "max_volume": "Volume della soundbar quando il cursore del lettore multimediale è al 100 %. Il cursore va quindi da 0 a questo valore, e un passo su o giù cambia la soundbar quanto prima. 100 mantiene l'intervallo completo. L'entità numerica del volume resta nella scala della soundbar.",
           "callback_url": "Facoltativo. Un indirizzo IP è più sicuro di un nome host, perché la soundbar potrebbe non risolvere i nomi. Salvare un valore modificato ricarica l'integrazione."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Sospensione profonda" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Formato audio" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Formato audio" }, "device_volume": { "name": "Volume della soundbar" } } }
     }
   },
   "device": {

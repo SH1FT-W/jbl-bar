@@ -31,9 +31,10 @@
       "init": {
         "title": "Opties",
         "description": "Meldingen (bijvoorbeeld met tts.speak) onderbreken wat de bar op dat moment speelt. Daarna komen de bron (TV, HDMI of Bluetooth), het volume, het dempen en stand-by terug; andere streams worden niet hervat.\n\nDe callback-URL is het adres waarop de bar Home Assistant bereikt om het audioformaat door te geven. Laat het leeg, tenzij Home Assistant alleen HTTPS gebruikt: vul dan het adres in van iets dat de bar via gewoon http bereikt en dat doorstuurt naar Home Assistant, bijvoorbeeld {example}.",
-        "data": { "announce_volume": "Volume voor meldingen", "callback_url": "Callback-URL" },
+        "data": { "announce_volume": "Volume voor meldingen", "max_volume": "Maximaal volume", "callback_url": "Callback-URL" },
         "data_description": {
-          "announce_volume": "Volume voor meldingen. 0 houdt het huidige volume aan.",
+          "announce_volume": "Volume voor meldingen, op de schaal van de soundbar (niet beperkt door het maximale volume). 0 houdt het huidige volume aan.",
+          "max_volume": "Volume van de soundbar wanneer de schuifregelaar van de mediaspeler op 100 % staat. De regelaar loopt dan van 0 tot deze waarde, en één stap harder of zachter verandert de bar evenveel als voorheen. 100 houdt het volledige bereik. De volume-entiteit (getal) blijft op de schaal van de soundbar.",
           "callback_url": "Optioneel. Een IP-adres is veiliger dan een hostnaam, omdat de bar namen misschien niet kan opzoeken. Een gewijzigde waarde opslaan laadt de integratie opnieuw."
         }
       }
@@ -113,7 +114,7 @@
       "deep_sleep": { "name": "Diepe slaap" }
     },
     "media_player": {
-      "bar": { "state_attributes": { "audio_format": { "name": "Audioformaat" } } }
+      "bar": { "state_attributes": { "audio_format": { "name": "Audioformaat" }, "device_volume": { "name": "Volume van de bar" } } }
     }
   },
   "device": {

@@ -10,7 +10,7 @@ from unittest.mock import patch
 from homeassistant.components.media_player import BrowseMedia, MediaClass
 from homeassistant.components.media_source import PlayMedia
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.exceptions import HomeAssistantError
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
@@ -18,7 +18,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from common import FakeBar
 from custom_components.jbl_bar import coordinator as coordinator_module
 from custom_components.jbl_bar.api import JBLBarClient
-from custom_components.jbl_bar.const import CONF_ANNOUNCE_VOLUME, CONF_CALLBACK_URL
+from custom_components.jbl_bar.const import CONF_ANNOUNCE_VOLUME, CONF_CALLBACK_URL, CONF_MAX_VOLUME
 
 PLAYER = "media_player.jbl_bar_1000"
 URL = "http://192.0.2.10:8123/local/chime.mp3?a=1&b=2"
@@ -335,8 +335,21 @@ async def test_options_flow(hass: HomeAssistant, setup: MockConfigEntry) -> None
     assert result["step_id"] == "init"
     result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_ANNOUNCE_VOLUME: 25.0})
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert setup.options == {CONF_ANNOUNCE_VOLUME: 25}
+    # Without a value the maximum volume stays at the full range
+    assert setup.options == {CONF_ANNOUNCE_VOLUME: 25, CONF_MAX_VOLUME: 100}
     # The option is read at every announcement: the entry is not reloaded
+    assert hass.config_entries.async_get_entry(setup.entry_id).runtime_data is coordinator
+
+    result = await hass.config_entries.options.async_init(setup.entry_id)
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {CONF_ANNOUNCE_VOLUME: 25.0, CONF_MAX_VOLUME: 0.0}
+        )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {CONF_ANNOUNCE_VOLUME: 25.0, CONF_MAX_VOLUME: 40.0}
+    )
+    assert setup.options == {CONF_ANNOUNCE_VOLUME: 25, CONF_MAX_VOLUME: 40}
+    await hass.async_block_till_done()
     assert hass.config_entries.async_get_entry(setup.entry_id).runtime_data is coordinator
 
 
@@ -363,7 +376,7 @@ async def test_options_callback_url(
         result["flow_id"], {CONF_ANNOUNCE_VOLUME: 0.0, CONF_CALLBACK_URL: " http://192.0.2.20:8080/ "}
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert setup.options == {CONF_ANNOUNCE_VOLUME: 0, CONF_CALLBACK_URL: "http://192.0.2.20:8080"}
+    assert setup.options == {CONF_ANNOUNCE_VOLUME: 0, CONF_MAX_VOLUME: 100, CONF_CALLBACK_URL: "http://192.0.2.20:8080"}
     await hass.async_block_till_done()
     # The subscription carries the URL, so a changed one reloads the entry
     assert setup.runtime_data is not coordinator

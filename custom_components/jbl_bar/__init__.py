@@ -101,13 +101,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: JBLBarConfigEntry) -> bo
     callback_option = str(entry.options.get(CONF_CALLBACK_URL, ""))
 
     async def reload_on_change(hass: HomeAssistant, changed: JBLBarConfigEntry) -> None:
-        """Reload only for a new address or callback URL: client and subscription carry them (volume is read live).
+        """Reload only for a new address or callback URL: client and subscription carry them. Other options (volumes)
+        are read live, so the entities are only redrawn, for example the slider after a new maximum volume.
 
         The config flow leaves reloading to this listener: Home Assistant 2026.12 no longer lets a flow reload an
         entry that has an update listener.
         """
         if changed.data[CONF_HOST] != host or str(changed.options.get(CONF_CALLBACK_URL, "")) != callback_option:
             hass.config_entries.async_schedule_reload(changed.entry_id)
+        else:
+            coordinator.async_update_listeners()
 
     entry.async_on_unload(entry.add_update_listener(reload_on_change))
     # Hintergrund-Task: HA wartet beim Start nicht darauf (die alte Integration hing hier 5 Minuten).

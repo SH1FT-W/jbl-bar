@@ -15,7 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from common import HOST, FakeBar
 from custom_components.jbl_bar.api import JBLBarError
-from custom_components.jbl_bar.const import DOMAIN, EQ_SETTLE
+from custom_components.jbl_bar.const import CONF_MAX_VOLUME, DOMAIN, EQ_SETTLE
 
 
 async def call(hass: HomeAssistant, domain: str, service: str, entity_id: str, **data) -> None:
@@ -368,3 +368,58 @@ async def test_select_source_by_name(hass: HomeAssistant, bar: FakeBar, setup) -
     assert err.value.translation_key == "unknown_source"
     assert bar.commands("setMediaSource") == sent
     assert hass.states.get(player).attributes["source"] == "TV"
+
+
+async def test_max_volume_rescales_media_player(hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry) -> None:
+    """With a maximum volume the player's slider spans 0 to it; the number entity stays in device percent."""
+    hass.config_entries.async_update_entry(setup, options={CONF_MAX_VOLUME: 40})
+    await hass.async_block_till_done()
+
+    await call(hass, "media_player", "volume_set", PLAYER, volume_level=0.5)
+    assert "<DesiredVolume>20</DesiredVolume>" in bar.soap_bodies["SetVolume"]
+    state = hass.states.get(PLAYER)
+    assert state.attributes["volume_level"] == 0.5
+    assert state.attributes["device_volume"] == 20
+    assert hass.states.get("number.jbl_bar_1000_volume").state == "20"
+
+    # One step is still 3 points of the bar, as one press on the remote
+    await call(hass, "media_player", "volume_up", PLAYER)
+    assert "<DesiredVolume>23</DesiredVolume>" in bar.soap_bodies["SetVolume"]
+    await call(hass, "media_player", "volume_down", PLAYER)
+    await call(hass, "media_player", "volume_down", PLAYER)
+    assert "<DesiredVolume>17</DesiredVolume>" in bar.soap_bodies["SetVolume"]
+
+    # The number entity sets device percent, not the rescaled value
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_volume", value=30)
+    assert "<DesiredVolume>30</DesiredVolume>" in bar.soap_bodies["SetVolume"]
+    assert hass.states.get(PLAYER).attributes["volume_level"] == 0.75
+
+
+async def test_volume_above_max_is_left_alone(hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry) -> None:
+    """Set louder in the app or by remote: the slider shows 100 %, the bar keeps its volume."""
+    hass.config_entries.async_update_entry(setup, options={CONF_MAX_VOLUME: 40})
+    bar.state["vol"] = 60
+    await setup.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(PLAYER)
+    assert state.attributes["volume_level"] == 1.0
+    assert state.attributes["device_volume"] == 60
+    assert ("soap", "SetVolume") not in bar.calls
+
+
+async def test_full_range_step(hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry) -> None:
+    """Without the option nothing changes: 3 points per step."""
+    assert hass.states.get(PLAYER).attributes["volume_level"] == 0.48
+    await call(hass, "media_player", "volume_up", PLAYER)
+    assert "<DesiredVolume>51</DesiredVolume>" in bar.soap_bodies["SetVolume"]
+
+
+async def test_new_max_volume_redraws_without_reload(hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry) -> None:
+    coordinator = setup.runtime_data
+    assert hass.states.get(PLAYER).attributes["volume_level"] == 0.48
+    calls = len(bar.calls)
+    hass.config_entries.async_update_entry(setup, options={CONF_MAX_VOLUME: 50})
+    await hass.async_block_till_done()
+    assert hass.states.get(PLAYER).attributes["volume_level"] == 0.96
+    assert setup.runtime_data is coordinator
+    assert len(bar.calls) == calls  # redrawn from the known state, nothing asked
