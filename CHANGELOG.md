@@ -3,8 +3,9 @@
 ## Unreleased
 
 - **Added: maximum volume for the media player slider.** Most bars are already loud at a fraction of their range, so
-  the slider was hard to use for small changes. A new option under **Configure** sets the bar volume that the slider's
-  100 % stands for (default 100, unchanged). Volume up and down still move the bar by 3, as one press on the remote.
+  the slider was hard to use for small changes. A new setting, `number.<bar>_max_volume` under **Configuration** on the
+  device page and also under **Configure**, sets the bar volume that the slider's 100 % stands for (default 100,
+  unchanged). Volume up and down still move the bar by 3, as one press on the remote.
   The volume number entity and the announcement volume stay in the bar's own scale. The media player has a new
   attribute `device_volume` with the bar's real volume, which can be above the maximum when set in the app or by remote.
 

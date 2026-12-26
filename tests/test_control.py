@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from unittest.mock import patch
 
-from homeassistant.const import CONF_HOST
+from homeassistant.const import CONF_HOST, EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
@@ -423,3 +423,44 @@ async def test_new_max_volume_redraws_without_reload(hass: HomeAssistant, bar: F
     assert hass.states.get(PLAYER).attributes["volume_level"] == 0.96
     assert setup.runtime_data is coordinator
     assert len(bar.calls) == calls  # redrawn from the known state, nothing asked
+
+
+async def test_max_volume_entity(hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry) -> None:
+    """The maximum volume on the device page (Configuration) is the option itself, without a reload."""
+    entity_id = "number.jbl_bar_1000_max_volume"
+    entry = er.async_get(hass).async_get(entity_id)
+    assert entry is not None and entry.entity_category is EntityCategory.CONFIG
+    state = hass.states.get(entity_id)
+    assert state.state == "100"
+    assert (state.attributes["min"], state.attributes["max"], state.attributes["step"]) == (1, 100, 1)
+
+    coordinator = setup.runtime_data
+    calls = len(bar.calls)
+    await call(hass, "number", "set_value", entity_id, value=50)
+    assert setup.options[CONF_MAX_VOLUME] == 50
+    assert setup.runtime_data is coordinator
+    assert len(bar.calls) == calls
+    assert hass.states.get(entity_id).state == "50"
+    assert hass.states.get(PLAYER).attributes["volume_level"] == 0.96
+
+    # Set in the options flow: the entity follows; other options stay
+    hass.config_entries.async_update_entry(setup, options={**setup.options, CONF_MAX_VOLUME: 40})
+    await hass.async_block_till_done()
+    assert hass.states.get(entity_id).state == "40"
+
+
+async def test_max_volume_entity_keeps_other_options(hass: HomeAssistant, setup: MockConfigEntry) -> None:
+    hass.config_entries.async_update_entry(setup, options={"announce_volume": 25})
+    await call(hass, "number", "set_value", "number.jbl_bar_1000_max_volume", value=60)
+    assert setup.options == {"announce_volume": 25, CONF_MAX_VOLUME: 60}
+
+
+async def test_max_volume_entity_available_while_bar_is_not(
+    hass: HomeAssistant, bar: FakeBar, setup: MockConfigEntry
+) -> None:
+    bar.reachable = False
+    for _ in range(3):
+        await setup.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    assert hass.states.get(PLAYER).state == "unavailable"
+    assert hass.states.get("number.jbl_bar_1000_max_volume").state == "100"

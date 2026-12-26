@@ -63,6 +63,7 @@
     },
     "number": {
       "volume": { "name": "Lautstärke" },
+      "max_volume": { "name": "Maximale Lautstärke" },
       "eq_band": { "name": "EQ {band}" },
       "audio_sync": { "name": "Audio-Sync" }
     },
