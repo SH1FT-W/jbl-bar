@@ -40,7 +40,7 @@ Made for the **JBL Bar series with JBL One** (Bar 300, 500, 700, 800, 1000, 1300
 
 Features a model does not know are not created.
 
-**New in 26.12:** setup, entity names and messages in English, German, Dutch, French, Italian and Spanish, now including the rear speakers' device names; EQ bands from −12 to +12 dB like the app, and an EQ change no longer jumps back; a message instead of a silently lost EQ or sleep timer in standby; sound mode on bars that report it; rear volume as a sensor; rear entities only on bars with rears. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** setup, entity names and messages in English, German, Dutch, French, Italian and Spanish, now including the rear speakers' device names; EQ bands from −12 to +12 dB like the app, and an EQ change no longer jumps back; a message instead of a silently lost EQ or sleep timer in standby; sound mode on bars that report it; rear volume as a sensor; rear entities only on bars with rears; a maximum volume for the media player slider. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -116,6 +116,13 @@ IDs for a bar named "JBL Bar 1000", the same as in `jbl_integration`. Names are 
 
 </details>
 
+<a id="companion"></a>
+## Companion integrations
+
+Independent projects by other people that build on JBL Bar. Questions about them belong in their own repositories.
+
+- [**AutoEqualizer**](https://github.com/smilebob/AutoEqualizer) by [@smilebob](https://github.com/smilebob): sets the EQ to match the music that is playing, classified by an `ai_task` entity of your choice.
+
 <a id="examples"></a>
 ## Examples
 
@@ -153,6 +160,7 @@ data:
 - **Night listening** (`switch.jbl_bar_1000_nightmode`) mutes the bar and subwoofer so only the detached rears play. The bar turns it off by itself when it is switched off, after 10 minutes without audio input, or when Broadcast is turned on. For a schedule, also switch it on whenever the bar turns on during that time.
 - **Maximum volume** (under **Configuration** on the bar's device page or **three dots > Configure**, default 100) rescales the media player's volume slider: with 40, the slider's 100 % is volume 40 of the bar, so the whole slider covers the range you actually use. One step up or down still moves the bar by 3, as one press on the remote. The `number.…_volume` entity and the announcement volume stay in the bar's own scale. A louder volume set in the app or by remote stays as it is; the slider then shows 100 % and the attribute `device_volume` the bar's real volume.
 - **Changes from the remote** show up within 10 seconds. Only the audio format arrives instantly.
+- **A paused film on the TV or HDMI input is not visible.** The bar only receives sound there, so the media player stays on playing and the audio format stays as well. For automations on pause, use the media player of the device that plays the film (for example Apple TV or a console). Play and pause are only reported for what the bar streams itself.
 - **The audio format comes only when it changes.** After a restart of Home Assistant the sensor keeps the last format while the bar is on, until the bar reports a new one. If the bar was in standby, it stays unknown until something plays.
 - **Announcements** interrupt everything, including the TV sound. Changes made during one are overwritten by the restore, and a restart or reload during one restores nothing.
 
@@ -219,6 +227,7 @@ JBL Bar stands on the work of others and gets better with every bug report and e
 - [**@MrBearPresident**](https://github.com/MrBearPresident): the biggest thanks of all. He built [`jbl_integration`](https://github.com/MrBearPresident/JBL_Soundbar), the integration JBL Bar grew out of and replaces, found the way to talk to the bar and maintained it for more than two years. The client certificate comes from his project. He pointed his users here himself and still reported the missing discovery and the battery reading on his Bar 800.
 - [**@hadrbrt**](https://github.com/hadrbrt): the wish for broadcast, and beta after beta tested on a Bar 1000 MK2. Rear volume, broadcast and the usage times are confirmed there because of him.
 - [**@tgechev**](https://github.com/tgechev): the first pull request, which brought the `play_medium` sensor back.
+- [**@auyer**](https://github.com/auyer): the maximum volume for the media player slider, from the idea to the finished pull request.
 - [**@xitters**](https://github.com/xitters), [**@matanmesika**](https://github.com/matanmesika): the EQ bands in the right order and the push for the input as its own select.
 
 Found something or missing a feature? [Open an issue](https://github.com/SH1FT-W/jbl-bar/issues/new/choose).

@@ -45,7 +45,9 @@ entwickelt und geprüft an einer Bar 1000 (der Test-Bar).
   zweite Anfrage pro Verbindung → eigene `force_close`-Session. (Gemessen 2026-11-06.)
 - Quellwechsel: zwischen TV/HDMI/BT ~0,5 s; aus Netzwerk-Wiedergabe (PlayMedium THIRD-DLNA) erst ~4 s nach
   `setMediaSource`, und dieser Wechsel weckt die Bar aus dem Standby. GetInfoEx `PlayMedium`: TV, HDMI, BLUETOOTH, bei Streams z. B. AIRPLAY, CAST, THIRD-DLNA.
-  Auf dem TV-Eingang meldet AVTransport auch ohne Signal `PLAYING`.
+  Auf dem TV-Eingang meldet AVTransport auch ohne Signal `PLAYING`. Pausen der Zuspieler sind dort nicht erkennbar
+  (Issue #19, Verlauf der Test-Bar 12/2026 mit Streaming-Box: Box wechselt auf idle und zurück, Bar bleibt auf
+  playing, Audioformat unverändert).
 - EQ (`setActiveEQ`, Test-Bar 2026-12-06): im Standby antwortet die Bar mit error_code 0, übernimmt aber nichts;
   eingeschaltet zeigte `getEQList` den neuen Wert erst nach ~4 s. Sie speichert jeden Wert ohne Begrenzung (auch ±15),
   die Grenze ±12 dB stammt daher aus der App (Issue #14, Bar 300). Zwei `setActiveEQ` direkt hintereinander: der erste
