@@ -34,6 +34,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: JBLBarC
         # Whether a callback URL is set matters for missing audio formats; the address itself stays out
         "options": async_redact_data(dict(entry.options), TO_REDACT),
         "device": async_redact_data(coordinator.device, TO_REDACT),
+        "model": coordinator.model,
         "unsupported_commands": sorted(coordinator.unsupported),
         "feature_support": coordinator.features,
         "last_update_success": coordinator.last_update_success,

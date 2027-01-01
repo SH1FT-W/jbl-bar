@@ -63,6 +63,9 @@ class FakeBar:
 
     def __init__(self) -> None:
         self.reachable = True
+        # description.xml: the model (unlike the name it cannot be changed); None = HTTP 500, "" = no modelName
+        self.model: str | None = "JBL BAR 1000"
+        self.description: str | None = None  # a body to answer with instead
         self.answer_delay = 0.0  # seconds until an answer; other commands arrive meanwhile
         self.upnp_sessions: list[Any] = []  # own UPnP sessions of the integration (conftest)
         self.dropping: set[str] = set()  # commands during which the bar drops the connection
@@ -115,11 +118,29 @@ class FakeBar:
     def install(self, mock: AiohttpClientMocker, host: str = HOST) -> None:
         mock.post(f"https://{host}/httpapi.asp", side_effect=self._httpapi)
         mock.post(re.compile(rf"http://{re.escape(host)}:59152/upnp/control/.*"), side_effect=self._soap)
+        mock.get(f"http://{host}:59152/description.xml", side_effect=self._description)
         mock.request("subscribe", f"http://{host}:49152/upnp/event/rendercontrol1", side_effect=self._subscribe)
         mock.request("unsubscribe", f"http://{host}:49152/upnp/event/rendercontrol1", text="")
 
     def commands(self, name: str) -> list[Any]:
         return [payload for command, payload in self.calls if command == name]
+
+    async def _description(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
+        if not self.reachable:
+            from aiohttp import ClientConnectionError
+
+            return AiohttpClientMockResponse(method, url, exc=ClientConnectionError("offline"))
+        if self.description is not None:
+            return AiohttpClientMockResponse(method, url, text=self.description)
+        if self.model is None:
+            return AiohttpClientMockResponse(method, url, status=500, text="")
+        model = f"<modelName>{self.model}</modelName>" if self.model else ""
+        return AiohttpClientMockResponse(
+            method,
+            url,
+            text='<?xml version="1.0"?><root xmlns="urn:schemas-upnp-org:device-1-0"><device>'
+            f"<friendlyName>Kitchen</friendlyName>{model}</device></root>",
+        )
 
     async def _subscribe(self, method: str, url: Any, data: Any) -> AiohttpClientMockResponse:
         return AiohttpClientMockResponse(method, url, headers={"SID": "uuid:abc", "TIMEOUT": "Second-300"})

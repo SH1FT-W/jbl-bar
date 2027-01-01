@@ -29,6 +29,7 @@ from .const import (
     ANNOUNCE_POLL,
     ANNOUNCE_SOURCE_TIMEOUT,
     ANNOUNCE_START_TIMEOUT,
+    BATTERY_MODELS,
     DOMAIN,
     EQ_CUSTOM_ID,
     EQ_SETTLE,
@@ -187,6 +188,8 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         self.unsupported: set[str] = set()
         # What the bar reports in getFeatureSupport (raw, also part of the diagnostics).
         self.features: dict[str, Any] = {}
+        # Model from the UPnP device description; None until it could be read.
+        self.model: str | None = None
         self._cycle = 0
         self._slow_due = True
         self._standby = False
@@ -287,6 +290,11 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
                 self._misses += 1
                 _LOGGER.debug("%s: dropout %s, keeping the last state: %s", self.client.host, self._misses, err)
                 return self.data
+            # A battery powered speaker that does not answer is asleep: off, like a bar in standby
+            if self.data is not None and isinstance(err, JBLBarConnectionError) and self.model in BATTERY_MODELS:
+                self._standby = True
+                state.power = state.streaming = state.atmos_active = False
+                return state
             key = "unreachable" if isinstance(err, JBLBarConnectionError) else "update_failed"
             raise UpdateFailed(
                 translation_domain=DOMAIN, translation_key=key, translation_placeholders={"error": str(err)}
@@ -333,6 +341,12 @@ class JBLBarCoordinator(DataUpdateCoordinator[JBLBarState]):
         if not self.features and (answer := await self._ask("getFeatureSupport")):
             features = answer.get("feature_support")
             self.features = features if isinstance(features, dict) else {}
+        if self.model is None:
+            # Setup does not depend on it: unread, the device is treated like a bar and asked again next time
+            try:
+                self.model = await self.client.model_name()
+            except JBLBarError as err:
+                _LOGGER.debug("%s: model not read: %s", self.client.host, err)
         if self.has_feature("flex_listening") and (flex := await self._ask("getProdSetting", {"FlexListening": ""})):
             state.broadcast = _prod_value(flex, "FlexListening")
         if self.has_feature("deep_sleep") and (sleep := await self._ask("getProdSetting", {"DeepSleep": ""})):

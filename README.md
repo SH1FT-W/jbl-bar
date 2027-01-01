@@ -162,6 +162,7 @@ data:
 - **Changes from the remote** show up within 10 seconds. Only the audio format arrives instantly.
 - **A paused film on the TV or HDMI input is not visible.** The bar only receives sound there, so the media player stays on playing and the audio format stays as well. For automations on pause, use the media player of the device that plays the film (for example Apple TV or a console). Play and pause are only reported for what the bar streams itself.
 - **The audio format comes only when it changes.** After a restart of Home Assistant the sensor keeps the last format while the bar is on, until the bar reports a new one. If the bar was in standby, it stays unknown until something plays.
+- **Battery powered speakers** (Cove P1) go to sleep when they are not used and then do not answer. They show as off instead of unavailable and come back when they wake up. After a restart of Home Assistant a sleeping speaker stays unavailable until it wakes up.
 - **Announcements** interrupt everything, including the TV sound. Changes made during one are overwritten by the restore, and a restart or reload during one restores nothing.
 
 <details>

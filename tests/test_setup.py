@@ -15,7 +15,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from common import HOST, MAC, FakeBar
-from custom_components.jbl_bar.const import DOMAIN
+from custom_components.jbl_bar.const import BATTERY_MODELS, DOMAIN
 
 # Diese IDs benutzen bestehende Automationen und Dashboards, sie dürfen sich nie ändern.
 LEGACY_IDS = [
@@ -183,6 +183,79 @@ async def test_unavailable_and_back(hass: HomeAssistant, bar: FakeBar, setup) ->
     await coordinator.async_refresh()
     assert coordinator._misses == 0
     assert hass.states.get("media_player.jbl_bar_1000").state == "playing"
+
+
+async def _setup(hass: HomeAssistant) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=MAC, data={CONF_HOST: HOST}, title="JBL BAR 1000")
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+@pytest.mark.parametrize("model", sorted(BATTERY_MODELS))
+async def test_battery_model_sleeps_as_off(hass: HomeAssistant, bar: FakeBar, model: str) -> None:
+    """A battery powered speaker that stops answering is asleep: off instead of unavailable, and back when it wakes."""
+    bar.model = model
+    coordinator = (await _setup(hass)).runtime_data
+    assert coordinator.model == model
+    bar.reachable = False
+    # One dropout is bridged as before …
+    await coordinator.async_refresh()
+    assert hass.states.get("media_player.jbl_bar_1000").state == "playing"
+    # … from the second one on the speaker counts as asleep, for as long as it does not answer
+    for _ in range(2):
+        await coordinator.async_refresh()
+        assert coordinator.last_update_success
+        assert hass.states.get("media_player.jbl_bar_1000").state == "off"
+        assert hass.states.get("switch.jbl_bar_1000_power").state == "off"
+    bar.reachable = True
+    await coordinator.async_refresh()
+    assert coordinator._misses == 0
+    assert hass.states.get("media_player.jbl_bar_1000").state == "playing"
+
+
+async def test_battery_model_unexpected_answer_is_unavailable(hass: HomeAssistant, bar: FakeBar) -> None:
+    """Only a speaker that does not answer is asleep; one that answers nonsense is still unavailable."""
+    bar.model = "JBL Cove P1"
+    coordinator = (await _setup(hass)).runtime_data
+    bar.unknown.add("getPowerState")
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+    assert hass.states.get("media_player.jbl_bar_1000").state == STATE_UNAVAILABLE
+
+
+async def test_model_comes_from_the_description_not_the_name(hass: HomeAssistant, bar: FakeBar) -> None:
+    """The name differs from speaker to speaker, the model does not: a bar named like a battery speaker is still
+    unavailable."""
+    with patch.dict("common.DEVICE_INFO", {"name": "JBL Cove P1"}):
+        coordinator = (await _setup(hass)).runtime_data
+    assert coordinator.model == "JBL BAR 1000"
+    bar.reachable = False
+    await coordinator.async_refresh()
+    await coordinator.async_refresh()
+    assert hass.states.get("media_player.jbl_cove_p1").state == STATE_UNAVAILABLE
+
+
+@pytest.mark.parametrize(
+    ("model", "description", "expected"),
+    [(None, None, None), ("", None, ""), ("JBL Cove P1", "no xml", None)],
+    ids=["http_500", "no_model_name", "no_xml"],
+)
+async def test_unreadable_description(
+    hass: HomeAssistant, bar: FakeBar, model: str | None, description: str | None, expected: str | None
+) -> None:
+    """Setup does not depend on the description. Without a model the device is treated like a bar, and an unread
+    description is asked for again with the next settings."""
+    bar.model, bar.description = model, description
+    coordinator = (await _setup(hass)).runtime_data
+    assert coordinator.model == expected
+    assert hass.states.get("media_player.jbl_bar_1000").state == "playing"
+    bar.model, bar.description = "JBL Cove P1", None
+    coordinator._slow_due = True
+    await coordinator.async_refresh()
+    # A description without a model was read and is not asked for again
+    assert coordinator.model == ("" if expected == "" else "JBL Cove P1")
 
 
 async def test_unload(hass: HomeAssistant, bar: FakeBar, setup) -> None:
