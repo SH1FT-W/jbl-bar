@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Added: battery powered speakers show as off while they sleep** (#21). A Cove P1 goes to sleep when it is not used
+- **Added: battery powered speakers show as off while they sleep** (#21, thanks to @pfefferle). A Cove P1 goes to sleep when it is not used
   and then does not answer. Its entities now show off instead of unavailable, and come back when it wakes up. The
   speaker is recognised by the model in its device description, whatever its name is; the model is also part of the
   diagnostics. After a restart of Home Assistant a sleeping speaker stays unavailable until it
