@@ -19,6 +19,7 @@ async def test_diagnostics_redacted(hass: HomeAssistant, setup) -> None:
     data = await async_get_config_entry_diagnostics(hass, setup)
     assert data["entry"]["host"] == "**REDACTED**"
     assert data["device"]["wlan0_mac"] == "**REDACTED**"
+    assert data["model"] == "JBL BAR 1000"
     assert data["last_update_success"] is True
     assert "getRearSpeakerVolume" in data["unsupported_commands"]
     assert data["state"]["power"] is True

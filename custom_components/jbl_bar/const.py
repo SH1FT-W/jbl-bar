@@ -13,6 +13,9 @@ SCAN_INTERVAL: Final = timedelta(seconds=10)
 SLOW_EVERY: Final = 6
 # So viele fehlgeschlagene Abfragen in Folge überbrückt der alte Zustand (Standby-Wechsel trennt kurz).
 MAX_MISSES: Final = 1
+# Battery powered speakers, by the model name in their UPnP device description (the name from getDeviceInfo differs
+# from speaker to speaker). They go to sleep and then do not answer, which counts as off instead of unavailable.
+BATTERY_MODELS: Final = frozenset({"JBL Cove P1"})
 # GENA-Abo der Bar: 300 s, eine Minute vor Ablauf erneuern.
 EVENT_TIMEOUT: Final = 300
 # Without a subscription (bar unreachable, SUBSCRIBE refused) try again after 5 minutes; polling keeps running.

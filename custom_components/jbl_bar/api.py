@@ -30,6 +30,7 @@ _LOGGER = logging.getLogger(__name__)
 
 CERT_DIR = Path(__file__).parent / "certs"
 UPNP_PORT = 59152
+UPNP_DEVICE_NS = "{urn:schemas-upnp-org:device-1-0}"
 EVENT_PORT = 49152
 REQUEST_TIMEOUT = 8
 # Die Bar beantwortet viele gleichzeitige HTTPS-Anfragen schlecht – höchstens drei auf einmal.
@@ -285,6 +286,15 @@ class JBLBarClient:
             },
             session=self._upnp_session,
         )
+
+    async def model_name(self) -> str:
+        """Model from the UPnP device description (`modelName`); empty if the description names none."""
+        text = await self._request("GET", f"http://{self.host}:{UPNP_PORT}/description.xml", session=self._upnp_session)
+        try:
+            root = ET.fromstring(text)
+        except ET.ParseError as err:
+            raise JBLBarCommandError("description.xml: no XML answer") from err
+        return root.findtext(f"{UPNP_DEVICE_NS}device/{UPNP_DEVICE_NS}modelName") or ""
 
     async def media_info(self) -> MediaInfo:
         """Laufende Wiedergabe (Titel, Cover, Zustand)."""
